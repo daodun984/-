@@ -132,7 +132,7 @@ kbd{border-radius:4px;border:1px solid currentColor;opacity:.8;font-size:11px;li
 .bottom .panel{padding:17px 22px}
 .readings{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);row-gap:15px;margin:13px 0 1px}
 .readings dt{font-size:13px;color:var(--dim)}
-.readings dd{font:600 23px/1.42 var(--mono);letter-spacing:-.4px;margin-top:2px}
+.readings dd{font:600 23px/1.42 var(--mono);letter-spacing:-.4px;margin-top:2px;overflow-wrap:anywhere}
 .readings small{font:400 13px var(--mono);margin-left:5px;color:var(--dim);letter-spacing:0}
 #feed{min-height:127px;height:138px;overflow:auto;scrollbar-width:thin;scrollbar-color:#444e60 transparent;margin-top:10px}
 .entry{display:grid;grid-template-columns:99px 44px 1fr;gap:10px;padding:7px 0;font-size:13px;line-height:1.5;color:#d2d9e4;border-top:1px solid #ffffff0a}
@@ -414,7 +414,7 @@ function artwork(step,tone,hasState){
  rings+ticks+'<path d="M45 163h10m-5-5v10m310-5h10m-5-5v10M205 229v12" stroke="#b1bdcc"/>'+
  '<g class="artBody">'+layers+'</g>'+marks+
  '<path d="M76 71v-7h8M334 201v7h-8M76 201v7h8M334 48v-7h-8" stroke="#90a1b5" fill="none" opacity=".65"/>'+
- '<text x="339" y="31" text-anchor="end" class="datum">SIM / 05</text></svg>';
+ '<text x="339" y="31" text-anchor="end" class="datum">'+(records?'LOG':'SIM')+' / 05</text></svg>';
 }
 const phases=[
  ['IDLE','待机','可开始模拟演练，或从上方选择异常场景。'],
@@ -442,7 +442,7 @@ const library=[
  ['未知阶段',14],['服务不可达',0,{service:false,connected:false,board:null}]
 ];
 const idle=0, stopScene=15;
-let scene=idle, records=null, recordIdx=0, tab='rack', pending=null, armTimer, expireTimer;
+let scene=idle, records=null, recordIdx=0, tab='rack', pending=null, armTimer, expireTimer, stopSnapshot=null;
 let events=[], frozen=false, unread=0, observed=0, fileEpoch=0, toastTimer;
 const checklist=new Set();
 const fmt=(v)=>Number.isFinite(v)?String(v):'—';
@@ -459,7 +459,7 @@ function example(i){
    host:{estop:false,shots:observed,...change.host},
    link:{tx:104,tx_short:0,rx_status:52,garbage:0,rate_hz:20}};
 }
-function current(){return records?records[recordIdx].state:example(scene)}
+function current(){return records?records[recordIdx].state:stopSnapshot||example(scene)}
 function describe(s){
  const conn=bool(s.connected), raw=conn===true&&obj(s.board)?s.board:null;
  const age=num(raw?.age_s);
@@ -654,9 +654,9 @@ function dropConfirmation(logIt=false){
  paintControls();
  if(logIt)record('已放弃本次确认，场景保持不变。','warn');
 }
-function changeScene(id,text,level){
+function changeScene(id,text,level,override=null){
  dropConfirmation();
- scene=id;
+ scene=id;stopSnapshot=override;
  if(id===10||id===16)checklist.add('exception');
  render();
  const d=describe(current());
@@ -668,7 +668,14 @@ function emergencyStop(){
  dropConfirmation();fileEpoch++;
  if(frozen){frozen=false;unread=0;pauseText()}
  checklist.add('stop');
- changeScene(stopScene,'仅模拟急停，未向任何设备发出指令。','error');
+ const prior=current(),d=describe(prior);
+ if(!d.board||d.board.online!==true||d.board.manual_mode||d.tone==='bad'||d.progress===null){
+   const next={...prior,host:{...prior.host,estop:true}};
+   const both=d.boardStop===true;
+   changeScene(both?stopScene:14,both?'两端急停样例仍在显示。':'仅模拟主机锁定，板端急停未确认。','error',next);
+ }else{
+   changeScene(stopScene,'仅模拟急停，未向任何设备发出指令。','error');
+ }
  toast('演练已停止。此按钮无法停止实机。');
 }
 function action(id){
@@ -709,7 +716,7 @@ for(const id of ['prepare','release','next','cancel'])$(id).onclick=()=>action(i
 $('stop').onclick=emergencyStop;
 function restore(){
  const starting=!!records||!events.length;
- dropConfirmation();records=null;recordIdx=0;fileEpoch++;observed=0;scene=0;
+ dropConfirmation();records=null;recordIdx=0;fileEpoch++;observed=0;scene=0;stopSnapshot=null;
  options();
  if(starting)startFeed();else record('回到模拟待机，观察完成数已清零。');
  render();
@@ -862,11 +869,10 @@ document.addEventListener('keydown',e=>{
  if(tab!=='rack'||records||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.keyCode===229)return;
  if(e.key==='Escape'){dropConfirmation(true);return}
  if(e.target.closest('select,textarea,input,[contenteditable=true]'))return;
- if(e.code==='Space'&&e.target.closest('button')&&e.target!==$('stop')&&$('modal').open)return;
+ if($('modal').open)return;
  if(e.code==='Space'){
    e.preventDefault();if(!e.repeat)emergencyStop();return;
  }
- if($('modal').open)return;
  if(e.repeat&&e.key==='Enter'&&e.target.closest('button')){e.preventDefault();return}
  if(!e.repeat&&['1','2','0'].includes(e.key)){
    e.preventDefault();action({'1':'prepare','2':'release','0':'cancel'}[e.key]);

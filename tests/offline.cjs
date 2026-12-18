@@ -43,6 +43,13 @@ const expected=['待机','平台下降','平台上升','拉弦','扳机扣紧','
  await page.waitForTimeout(200);
  assert.equal(await page.locator('#prepare').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(24, 28, 35)');
  console.log('PASS 20 built-in scenes, disabled rendering and stale data');
+ for(const i of [8,9,10,11,13,16,19]){
+   await choose(i);await click('stop');await stage('模拟急停');
+   assert.match(await text('stageHint'),/板端急停未确认/);
+   assert.doesNotMatch(await text('status'),/板端急停已上报/);
+   if(i===16)assert.match(await text('faultNote'),/阶段超时/);
+ }
+ console.log('PASS no invented board confirmation in disconnected or fault samples');
  await page.reload();
  await click('prepare');await click('prepare');await stage('待机');
  await press('Escape');assert.equal(await text('prepare'),'模拟准备');
