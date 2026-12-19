@@ -4,7 +4,7 @@ const { pathToFileURL }=require('node:url');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const html=path.resolve(__dirname,'../index.html');
+const html=path.resolve(__dirname,'../offline.html');
 const sample=path.resolve(__dirname,'../sample.json');
 const expected=['待机','平台下降','平台上升','拉弦','扳机扣紧','回程','等待人工确认','释放中',
  '串口未连接','等待回报','状态已过期','控制离线','联锁未就绪','手动模式','模拟急停','模拟急停','故障停机','故障停机','未知阶段','服务不可达'];

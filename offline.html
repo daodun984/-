@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d1015">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>COMBAT · 镖架遥控台（离线模拟）</title>
+<style>
+:root{
+  --bg:#0b0e12;--panel:#14181f;--edge:#2b313b;--dim:#9ba6b7;--soft:#c2cad7;--ink:#f2f4f8;
+  --orange:#ff9c55;--accent:#ff8b3e;--ok:#64d9b4;--bad:#ff7075;--amber:#ffc266;
+  --mono:Consolas,"SFMono-Regular","Liberation Mono",monospace;--radius:15px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);font:14px/1.56 "Segoe UI","Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif}
+body,h1,h2,h3,p,ol,ul,figure,dl,dd{margin:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 32% 0%,#191e27a1,transparent 56%)}
+button,select,input{font:inherit;color:inherit}
+button,select,.select{cursor:pointer;touch-action:manipulation}
+button,select{display:inline-flex;gap:9px;justify-content:center;align-items:center;min-height:40px;padding:0 14px;
+  background:#1a2029;border:1px solid #343b46;border-radius:9px;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
+button:not(:disabled):hover,select:hover{background-color:#272f3c;border-color:#586477}
+button:not(:disabled):active{transform:translateY(1px)}
+button:disabled{cursor:not-allowed;color:#828d9e;background:#181c23;border-color:#2a3039}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffbb81;outline-offset:3px}
+button svg{pointer-events:none}
+svg{width:18px;height:18px;flex-shrink:0;vertical-align:middle}
+[hidden]{display:none!important}
+.wrap{width:min(1280px,93%);margin:auto}
+.row,.bar,.brand,.tabset,.tag,.section-head,.smallbtn,.flag,.tools,.caption,.eyebrow,.source{display:flex;align-items:center}
+.bar,.section-head{justify-content:space-between;gap:14px}
+.row,.tools{gap:10px}
+header{background:#0f1318ed;border-bottom:1px solid #262c35}
+header .bar{height:70px}
+.brand{gap:11px;font:italic 950 22px/1 Arial,sans-serif;letter-spacing:1px}
+.brand svg{width:39px;height:33px;color:var(--accent)}
+.tabset{align-self:stretch;margin-left:32px;gap:6px}
+.topLeft{align-self:stretch}
+.tabset button,.ghost,.smallbtn,.iconbtn{background:transparent;border-color:transparent}
+.tabset button{position:relative;border-radius:0;height:100%;padding:0 20px;color:var(--dim);font-weight:600}
+.tabset button[aria-pressed=true]{color:var(--orange)}
+.tabset button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;width:75%;height:3px;background:var(--accent);border-radius:3px}
+.tabset button:hover,.ghost:hover,.smallbtn:hover,.iconbtn:hover{border-color:transparent!important}
+.tag,.source,.flag,.eyebrow{gap:7px}
+.tag{border:1px solid #694527;background:#342519;color:#ffb071;border-radius:6px;padding:4px 10px;font-size:13px;font-weight:600}
+.tag svg{width:16px}
+.ghost{color:var(--soft);padding:0 10px}
+h1{font-size:26px;letter-spacing:1px;line-height:1.3}
+h2{display:flex;align-items:center;gap:9px;font-size:16px;letter-spacing:.4px;font-weight:650}
+h2 svg{color:var(--dim);width:19px;height:19px}
+h3{font-size:16px}
+.heading{padding:25px 0 21px}
+.heading .caption{gap:14px}
+.source{color:var(--dim);font-size:13px}
+.source svg{width:15px}
+.title-lock{border-left:1px solid #3a414c;padding-left:15px}
+select{appearance:none;padding:0 33px 0 38px;width:100%;font-size:14px;text-overflow:ellipsis}
+.select{position:relative;width:210px}
+.select svg{position:absolute;left:13px;top:11px;pointer-events:none;color:var(--dim)}
+.select svg:last-child{left:auto;right:10px}
+.iconbtn{padding:0 6px;min-width:32px;min-height:32px;color:var(--soft)}
+.tools .iconbtn{min-width:40px;min-height:40px;background:#1a2029;border:1px solid #343b46}
+.primaryGrid,.bottom{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(350px,1fr);gap:16px}
+.panel{border-radius:var(--radius);border:1px solid var(--edge);background:var(--panel);min-width:0;overflow:hidden}
+.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;background:
+ radial-gradient(ellipse at 80% 50%,#252832 0%,transparent 51%),linear-gradient(110deg,#191e26 10%,#161b23 67%,#141920)}
+.hero:before{content:"";z-index:-1;position:absolute;inset:0 0 78px;background-image:radial-gradient(#65718344 .85px,transparent 1px);background-size:15px 15px;mask-image:linear-gradient(to right,transparent 16%,black)}
+.heroTop{position:relative;padding:26px 30px 20px;min-height:247px;flex:1;display:flex;align-items:center;overflow:hidden}
+.eyebrow{font-size:13px;font-weight:550;color:var(--soft);letter-spacing:1px}
+.mono,code,kbd,time{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow .mono{font-size:12px;letter-spacing:1px;color:var(--orange);padding:1px 7px;border-radius:5px;background:#ff934814}
+.heroText{width:52%;z-index:1}
+#stageTitle{display:block;font-size:clamp(33px,3vw,44px);font-weight:700;letter-spacing:1.5px;line-height:1.22;margin:13px 0 12px}
+#stageTitle.long{font-size:clamp(27px,2.4vw,33px)}
+#stageHint{color:var(--soft);max-width:385px;font-size:14px;min-height:44px}
+#faultNote{font-size:13px;color:var(--dim);margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#faultNote strong{font:600 13px var(--mono);color:var(--soft);border:1px solid #424956;padding:3px 7px;border-radius:5px}
+#faultNote.bad,#stageTitle.bad,.bad{color:var(--bad)}
+#faultNote.bad strong{color:var(--bad);border-color:#874049}
+.warn{color:var(--amber)}
+.ok{color:var(--ok)}
+.muted{color:var(--dim)}
+#art{height:100%;width:54%;position:absolute;right:0;top:0;z-index:0;pointer-events:none}
+#art svg{height:100%;width:100%;display:block;overflow:visible}
+#art .datum{font:10px var(--mono);letter-spacing:1px;fill:#a3afbd}
+#art .orange{fill:var(--accent)}
+#art .artBody{transform-origin:50% 50%}
+.stages{margin:0 27px;border-top:1px solid #343a44;padding:17px 0 20px}
+.stageList{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));list-style:none;padding:0}
+.stageList li{position:relative;font-size:13px;color:var(--dim);display:grid;justify-items:center;gap:6px}
+.stageList i{display:grid;place-items:center;width:24px;height:24px;background:#20262e;border-radius:50%;border:1px solid #48505c;font:600 12px var(--mono);z-index:1}
+.stageList li:not(:first-child):before{content:"";width:calc(100% - 36px);position:absolute;top:12px;right:calc(50% + 18px);height:1px;background:#404754}
+.stageList li.current,.stageList li.done{color:var(--orange)}
+.stageList li.current i{background:var(--accent);color:#201307;border:1px solid var(--accent);box-shadow:0 0 0 4px #ff87381c}
+.stageList li.done i{background:#422b1c;color:var(--orange);border-color:#945328}
+.stageList li.done:before,.stageList li.current:before{background:#ae6031}
+.stageList svg{width:14px;height:14px}
+.controls{padding:21px 23px 22px;display:flex;flex-direction:column;gap:13px}
+.controls .section-head{min-height:26px}
+.smallbtn{font-size:13px;gap:6px;min-height:30px;padding:0 6px;color:var(--soft)}
+.smallbtn svg{width:16px;height:16px}
+#actions{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+#actions button{min-height:58px;font-size:16px;font-weight:600;position:relative}
+#actions svg{width:20px;height:20px}
+#actions .wide{grid-column:1/-1;min-height:44px;font-size:14px}
+button.primary:not(:disabled){background:var(--accent);color:#231609;border-color:#ff9b58;font-weight:650}
+button.primary:hover:not(:disabled){background:#ffa15e;border-color:#ffa666}
+#opHint{min-height:44px;font-size:13.5px;color:var(--soft);display:flex;gap:8px;align-items:flex-start}
+#opHint svg{margin-top:2px;color:var(--orange);width:16px;height:16px}
+.stopZone{margin-top:auto;border-top:1px solid var(--edge);padding-top:15px}
+.stop{width:100%;min-height:55px;font-size:17px;font-weight:650;color:#ff9293;background:#391f26;border:1px solid #9d424a}
+.stop svg{width:23px;height:23px}
+.stop:hover:not(:disabled){background-color:#52282f;border-color:#e56669}
+kbd{border-radius:4px;border:1px solid currentColor;opacity:.8;font-size:11px;line-height:18px;padding:0 5px;letter-spacing:.6px}
+.stop.active{background:#b72e40;color:white}
+.stop.active:hover{background-color:#a32d3c!important}
+#snapshot{display:flex;flex-direction:column;gap:11px;min-height:166px;overflow-wrap:anywhere}
+#snapshot p{font-size:14px;color:var(--soft)}
+#snapshot .row{flex-wrap:wrap}
+#snapshot .row button{flex:1}
+#snapshot .mono{font-size:12px;color:var(--dim)}
+#status{display:grid;grid-template-columns:repeat(8,1fr);margin:16px 0;padding:19px 0}
+.indicator{padding-left:clamp(13px,1.55vw,25px);border-left:1px solid var(--edge);min-width:0}
+.indicator:first-child{border:0}
+.indicator dt{font-size:13px;color:var(--dim)}
+.indicator dd{display:flex;align-items:center;gap:9px;margin-top:5px;font-size:15px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.lamp{flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 10%,transparent)}
+.muted .lamp{color:#626d7e}
+.bottom{grid-template-columns:minmax(0,1fr) minmax(0,1.48fr)}
+.bottom .panel{padding:17px 22px}
+.readings{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);row-gap:15px;margin:13px 0 1px}
+.readings dt{font-size:13px;color:var(--dim)}
+.readings dd{font:600 23px/1.42 var(--mono);letter-spacing:-.4px;margin-top:2px;overflow-wrap:anywhere}
+.readings small{font:400 13px var(--mono);margin-left:5px;color:var(--dim);letter-spacing:0}
+#feed{min-height:127px;height:138px;overflow:auto;scrollbar-width:thin;scrollbar-color:#444e60 transparent;margin-top:10px}
+.entry{display:grid;grid-template-columns:99px 44px 1fr;gap:10px;padding:7px 0;font-size:13px;line-height:1.5;color:#d2d9e4;border-top:1px solid #ffffff0a}
+.entry time{color:#9da8b9;font-size:12px;line-height:21px}
+.entry span:last-child{overflow-wrap:anywhere;white-space:pre-wrap}
+.entry b{font-weight:550;font-size:12px;line-height:20px;text-align:center;border-radius:5px;background:color-mix(in srgb,currentColor 9%,transparent);align-self:start}
+.entry .info{color:#95bdf7}
+#feedTools{gap:1px}
+footer{margin:19px 0 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--dim)}
+footer svg{width:15px}
+footer .mono{letter-spacing:1px;color:#8894a6}
+dialog{background:#171c24;color:var(--ink);width:min(600px,94%);max-height:88dvh;border:1px solid #38404d;border-radius:17px;padding:0;box-shadow:0 24px 110px #0009}
+dialog::backdrop{background:#05080dcf;backdrop-filter:blur(4px)}
+dialog .section-head{position:sticky;top:0;padding:16px 22px;background:#171c24;border-bottom:1px solid var(--edge);z-index:1}
+dialog h2{font-size:19px}
+dialog article{padding:20px 23px 24px;color:#cbd3de;overflow-wrap:anywhere}
+dialog h3{font-size:16px;color:var(--ink);margin:18px 0 6px}
+dialog article>:first-child{margin-top:0}
+dialog p,dialog li{line-height:1.8}
+dialog ol,dialog ul{padding-left:21px}
+dialog li+li{margin-top:7px}
+dialog strong{color:var(--orange)}
+dialog .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.notice{border-radius:9px;background:#33271d;border:1px solid #68462d;color:#ffd1ac;padding:12px 15px}
+details{border-top:1px solid var(--edge);padding:13px 0}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details p{margin:8px 0 0}
+#checklist{list-style:none;padding:0}
+#checklist li{display:flex;gap:11px;align-items:flex-start;background:#10141b;padding:10px 13px;border-radius:8px}
+#checklist svg{margin-top:3px}
+#checklist small{display:block;color:var(--dim);font-size:13px}
+#facts{margin:0;grid-template-columns:repeat(2,1fr);gap:0}
+#facts div{padding:10px 4px;border-bottom:1px solid var(--edge)}
+#facts dd{font-size:17px;overflow-wrap:anywhere}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);border:1px solid #535d6e;border-radius:10px;background:#262e3b;
+ box-shadow:0 8px 35px #0007;color:white;font-size:14px;max-width:90%;width:max-content;padding:12px 18px;pointer-events:none;z-index:9}
+#toast:empty{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#targetPanel{padding:24px}
+#targetPanel .targetCenter{text-align:center;padding:40px 8px;display:grid;justify-items:center;gap:13px}
+.targetMark{height:75px;width:75px;display:grid;place-items:center;border-radius:50%;background:#18353d;color:#65dedf;box-shadow:0 0 0 8px #67d9d90b}
+.targetMark svg{height:42px;width:42px}
+#targetPanel .readings{max-width:680px;margin:10px auto 20px;text-align:center}
+#targetPanel #targetEvents{max-height:255px;overflow:auto}
+@media(max-width:1100px){
+ .wrap{width:95%}.primaryGrid{grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr)}
+ .controls{padding:18px}.heroTop{padding-left:22px}.heroText{width:56%}
+ .bottom .panel{padding:16px}.stages{margin:0 18px}.title-lock{border:0;padding:0}.heading .caption{gap:7px}
+ .indicator dd{font-size:14px}.bottom{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+}
+@media(max-width:900px){
+ .tabset{margin-left:8px}.tabset button{padding:0 12px}
+ .heading .caption{display:block}.heading .source{margin-top:4px}
+ .primaryGrid{grid-template-columns:minmax(0,1fr) minmax(285px,.8fr)}
+ .controls{padding:14px;gap:11px}#actions button{padding:0 8px;font-size:15px}
+ .controls h2{font-size:15px}.controls .smallbtn{padding:0;font-size:12px}
+ #art{opacity:.83;width:51%;right:-5%}.heroText{width:63%}.heroTop{padding-left:18px}
+ .stageList li{font-size:12px}.stages{margin:0 8px}
+ #status{grid-template-columns:repeat(4,1fr);row-gap:16px;padding:15px 0}
+ .indicator:nth-child(5){border:0}.indicator{padding-left:18px}
+ .entry{grid-template-columns:89px 34px 1fr;gap:6px;font-size:12px}
+ .readings dt{font-size:12px}.readings dd{font-size:20px}
+ .bottom .panel{padding:14px}.section-head{gap:5px}
+}
+@media(max-width:760px){
+ .wrap{width:calc(100% - 28px);max-width:610px}
+ .primaryGrid,.bottom{grid-template-columns:100%;gap:12px}
+ header .bar{height:auto;display:grid;grid-template-columns:1fr auto;grid-template-rows:59px 44px;gap:0}
+ .topLeft{display:contents}.brand{font-size:19px;gap:7px}.brand svg{width:31px}
+ .tabset{grid-area:2/1/3/-1;margin:0;border-top:1px solid #282d36}.tabset button{flex:1}
+ header .row:not(.topLeft){gap:6px}.tag{font-size:12px;padding:3px 6px;gap:4px}
+ .ghost{padding:0 3px;gap:5px;font-size:13px}
+ .heading{display:block;padding:18px 0 14px}.heading .caption{display:flex;justify-content:space-between;gap:10px}
+ h1{font-size:22px}.tools{margin-top:13px;gap:8px}.select{flex:1;min-width:0}.tools button{padding:0 10px}
+ #art{width:49%;right:-1%;opacity:1}.heroText{width:57%}
+ #stageTitle,#stageTitle.long{font-size:28px;letter-spacing:1px;line-height:1.26;margin:10px 0}
+ .heroTop{min-height:201px;padding:16px 16px 13px}
+ #stageHint{font-size:13px;min-height:auto}#faultNote{font-size:12px;gap:6px;margin:11px 0 0}
+ .eyebrow{font-size:12px;gap:6px;letter-spacing:0}.eyebrow .mono{letter-spacing:0;font-size:11px;padding:2px 4px}
+ .stages{padding:13px 0 14px}
+ .controls{padding:16px;gap:11px}.controls h2{font-size:16px}
+ #actions button{min-height:48px}.stopZone{padding-top:11px}.stop{min-height:48px}
+ #opHint{min-height:0;font-size:13px}.indicator{padding-left:12px}.indicator dd{font-size:13px;gap:7px}.indicator dt{font-size:12px}
+ #status{margin:12px 0}.readings{row-gap:12px}.readings dd{font-size:22px}
+ footer{line-height:1.7;align-items:flex-start}footer .mono{display:none}.source{font-size:12px}
+ .bottom .panel{padding:16px}#feed{height:180px}#targetPanel{padding:15px}
+ #snapshot{min-height:0}#snapshot .row{gap:6px}
+ .smallbtn{padding:0 5px}.entry{grid-template-columns:87px 30px 1fr}
+}
+@media(max-width:380px){
+ .wrap{width:calc(100% - 20px)}.brand{font-size:17px}.tag svg,.smallbtn svg{display:none}
+ #stageTitle,#stageTitle.long{font-size:23px}.heading h1{font-size:20px}.indicator{padding-left:7px}
+ .indicator dd{font-size:12px}.eyebrow{flex-wrap:wrap}.heroTop{padding-left:12px}.stages{margin:0 3px}
+ #actions button{padding:0 5px}.heroText{width:60%}#art{width:44%;right:0}.tools button{padding:0 7px}
+ #snapshot .row button{font-size:13px}.stop{font-size:15px}.entry{grid-template-columns:1fr 34px}.entry span:last-child{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="row topLeft">
+      <div class="brand"><svg viewBox="0 0 46 38" fill="currentColor" aria-hidden="true"><path d="M12 2H45L39.5 11H18L9 26H0Z"/><path d="M0 30L4 23H15L12 28H34L29 36H4Z"/><path d="M21 15H37L32 23H16Z"/></svg>COMBAT</div>
+      <nav class="tabset" aria-label="测试对象">
+        <button id="rackTab" aria-pressed="true" data-icon="layers">镖架</button>
+        <button id="baseTab" aria-pressed="false" data-icon="target">基地靶</button>
+      </nav>
+    </div>
+    <div class="row">
+      <span class="tag" data-icon="offline" id="modeTag">离线模拟</span>
+      <button class="ghost" id="help" data-icon="book">使用说明</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="bar heading">
+    <div class="caption"><h1 id="title">镖架遥控台</h1><span class="source title-lock" data-icon="lock">实机操作已锁定</span></div>
+    <div class="tools" id="tools">
+      <label class="select"><span class="sr">选择测试场景</span><i data-icon="sliders"></i><select id="scene" aria-label="选择测试场景"></select><i data-icon="down"></i></label>
+      <button id="reset" class="iconbtn" title="返回模拟待机" aria-label="返回模拟待机" data-icon="refresh"></button>
+      <button id="import" data-icon="upload">导入记录</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <section id="rack" aria-label="镖架界面测试">
+    <div class="primaryGrid">
+      <section class="hero panel" aria-label="状态展示">
+        <div class="heroTop">
+          <div class="heroText" aria-live="polite" aria-atomic="true">
+            <div class="eyebrow">当前阶段 <span class="mono" id="enum"></span></div>
+            <h2 id="stageTitle"></h2>
+            <p id="stageHint"></p>
+            <div id="faultNote"></div>
+          </div>
+          <figure id="art" aria-hidden="true"></figure>
+        </div>
+        <div class="stages">
+          <ol class="stageList" id="stages" aria-label="五步软件阶段与等待节点，不能表示机械位置"></ol>
+        </div>
+      </section>
+      <section class="controls panel" aria-label="模拟面板">
+        <div class="section-head">
+          <h2 id="controlTitle" data-icon="pad">模拟操作</h2>
+          <button id="check" class="smallbtn" data-icon="checklist">新手自检 <span class="mono" id="count">0/4</span></button>
+        </div>
+        <div id="actions">
+          <button id="prepare" class="primary" data-icon="play" disabled>模拟准备</button>
+          <button id="release" data-icon="next" disabled>模拟释放</button>
+          <button id="next" class="wide primary" data-icon="next" hidden>查看下一步</button>
+          <button id="cancel" class="wide" data-icon="undo">取消 / 复位</button>
+        </div>
+        <div id="snapshot" hidden>
+          <div class="mono" id="position"></div>
+          <h3 id="caseName"></h3>
+          <p id="observation"></p>
+          <div class="row"><button id="prevRecord">上一条</button><button id="nextRecord">下一条</button></div>
+          <button id="backToSim" data-icon="undo">返回离线模拟</button>
+        </div>
+        <div id="opHint" role="status"><i data-icon="info"></i><span id="hintText"></span></div>
+        <div class="stopZone" id="stopZone">
+          <button class="stop" id="stop" data-icon="stop" aria-keyshortcuts="Space">模拟急停 <span class="mono">E-STOP</span> <kbd>空格</kbd></button>
+        </div>
+      </section>
+    </div>
+    <dl class="panel" id="status" aria-label="状态指示"></dl>
+    <div class="bottom">
+      <section class="panel">
+        <div class="section-head"><h2 id="teleTitle" data-icon="pulse">模拟遥测</h2><button class="smallbtn" id="more" data-icon="expand">全部数据</button></div>
+        <dl class="readings" id="values"></dl>
+      </section>
+      <section class="panel">
+        <div class="section-head">
+          <h2 data-icon="list">事件日志</h2>
+          <div class="row" id="feedTools">
+            <button class="smallbtn" id="pause" data-icon="pause" aria-pressed="false">暂停跟随</button>
+            <button id="save" class="smallbtn" data-icon="download">导出</button>
+          </div>
+        </div>
+        <div id="feed" tabindex="0" aria-label="最新记录在上"></div>
+      </section>
+    </div>
+  </section>
+  <section class="panel" id="targetPanel" hidden>
+    <div class="section-head"><h2 data-icon="list">发送日志回看</h2><span class="source">只读</span></div>
+    <div class="targetCenter">
+      <div class="targetMark" data-icon="target"></div>
+      <h3 id="targetTitle">查看基地靶的历史记录</h3>
+      <p class="muted">选择原基地靶页面导出的文本记录。文件仅在本机读取，无法证实板端执行结果。</p>
+      <div class="row"><button class="primary" data-icon="upload" id="targetImport">选择 TXT 文件</button><button id="targetClear" hidden>清除记录</button></div>
+      <input id="targetFile" hidden type="file" accept="text/plain,.txt">
+    </div>
+    <dl id="targetStats" class="readings"></dl>
+    <div id="targetEvents"></div>
+  </section>
+  <footer><span class="source" data-icon="shield" id="footText">仅在本机演练。所有按键只改变页面显示，无法控制或停止实机。</span><a style="color:var(--orange);white-space:nowrap" href="index.html">返回实机监测</a></footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle">
+ <div class="section-head"><h2 id="dialogTitle"></h2><button id="close" class="iconbtn" data-icon="close" aria-label="关闭窗口"></button></div>
+ <article id="body"></article>
+</dialog>
+<div role="status" id="toast"></div>
+<noscript>请用支持 JavaScript 的新版 Chrome 或 Edge 打开此文件。</noscript>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{
+  const n=document.createElement(tag);
+  if(cls)n.className=cls;
+  if(text!==undefined)n.textContent=text;
+  return n;
+};
+const paths={
+ layers:'M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5',
+ target:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M11 12h2',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ offline:'M3 3l18 18 M2 9Q4 7 6 6 M10 5q7-1 12 4 M5 13q3-2 5-2 M15 11q2 0 4 2 M8 17q4-3 8 0 M12 20h.1',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+ sliders:'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h3m4 0h11M7 4h4v4H7zM13 10h4v4h-4zM6 16h4v4H6z',
+ down:'M6 9l6 6 6-6',
+ refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',
+ upload:'M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6',
+ download:'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5',
+ pad:'M6 6h12q3 0 4 11 0 5-6-1H8q-6 6-6 1Q3 6 6 6ZM6 11h4M8 9v4M15 12h.2M18 10h.2',
+ checklist:'M9 5h12M9 12h12M9 19h12M2 5l1.5 1.5L6 3M2 12l1.5 1.5L6 10M2 19l1.5 1.5L6 17',
+ play:'M6 4v16l13-8z',next:'M4 12h16m-7-7 7 7-7 7',undo:'M4 10h11a5 5 0 1 1 0 10h-4M9 5l-5 5 5 5',
+ info:'M2.5 12a9.5 9.5 0 1 0 19 0 9.5 9.5 0 1 0-19 0M12 11v5M12 8v.1',
+ stop:'M8 2h8l6 6v8l-6 6H8l-6-6V8ZM9 9h6v6H9Z',
+ pulse:'M2 12h5l3-9 4 18 3-9h5',expand:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
+ list:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
+ pause:'M8 5v14m8-14v14',shield:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5ZM8 12l3 3 5-6',
+ close:'M6 6l12 12M18 6 6 18',check:'M4 13l5 5L20 6',circle:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0',
+ flag:'M6 22V3h13l-3 5 3 5H6',history:'M4 10a8 8 0 1 1 1 7M4 4v6h6M12 8v5l3 2'
+};
+function icon(name){
+ const holder=el('span');
+ holder.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
+ return holder.firstChild;
+}
+document.querySelectorAll('[data-icon]').forEach(n=>n.tagName==='I'?n.replaceWith(icon(n.dataset.icon)):n.prepend(icon(n.dataset.icon)));
+function label(node,name,text){node.replaceChildren(icon(name),document.createTextNode(text))}
+// Abstract five-layer illustration. Each stage is a sample, not an estimated position.
+function artwork(step,tone,hasState){
+ const tint=tone==='bad'?'#ff6974':hasState?'#ff8b3d':'#8595ab';
+ const plate='M104 -3 198 -49 Q205 -52 212 -49 L306 -3 Q311 0 306 3 L212 49 Q205 52 198 49 L104 3 Q99 0 104 -3Z';
+ let ticks='',rings='',layers='',marks='';
+ for(let i=0;i<72;i++){
+   const a=i*Math.PI/36,pt=(r,y)=>[(205+r*Math.cos(a)).toFixed(2),(y+r*.471*Math.sin(a)).toFixed(2)].join(' ');
+   ticks+='<path d="M'+pt(146,163)+' L'+pt(i%6?150:157,163)+'" stroke="'+(i%6?'#536070':'#8994a4')+'" opacity=".67"/>';
+ }
+ for(let i=0;i<3;i++){
+   rings+='<ellipse cx="205" cy="163" rx="'+(124+17*i)+'" ry="'+(58+8*i)+'" stroke="#64707e" fill="none" opacity=".45" '+(i===2?'stroke-dasharray="2 5"':'')+'/>';
+ }
+ for(let i=0;i<5;i++){
+   const y=166-i*23, hot=hasState && (i===step-1 || step===0&&i===4 || step>=6 || tone==='bad');
+   const stroke=hot?tint:'#8a99ac';
+   const surface=hot?'url(#hotTop)':'url(#coolTop)';
+   const edge='M102 0v9q0 2 4 4l92 45q7 3 14 0l92-45q4-2 4-4V0L205 50Z';
+   let fins='';
+   for(let j=0;j<8;j++)fins+='<path d="M'+(121+j*5)+' '+(14+j*2.45)+'v4" opacity=".7" stroke="'+(hot?'#ffdeb8':'#9eacbf')+'"/>';
+   layers+='<g transform="translate(0 '+y+')"><path d="'+edge+'" fill="'+(hot?'url(#hotEdge)':'url(#coolEdge)')+'" stroke="'+stroke+'" stroke-width=".8"/>'+
+     '<path d="'+plate+'" fill="'+surface+'" stroke="'+stroke+'" stroke-width="1.25"/>'+
+     '<path d="'+plate+'" fill="url(#hatch)" opacity=".4"/>'+
+     '<path d="M205 50v8M279 20l16-8" stroke="'+(hot?'#fff0d5':tint)+'" stroke-width="2" stroke-linecap="round"/>'+fins+
+     '<path d="M115 0 205-44 295 0 205 44Z" stroke="'+stroke+'" stroke-width=".7" opacity=".7" fill="none"/>'+
+     (i===4?'<g transform="matrix(1 .49 -1 .49 205 0)"><rect x="-29" y="-29" width="58" height="58" rx="8" fill="#13191f" stroke="'+stroke+'" stroke-width="1.5"/><path d="M-10-13h8L-8 13h-8ZM2-13h8L4 13h-8ZM14-13h6l-6 26H8Z" fill="'+tint+'"/></g>':'')+'</g>';
+   marks+='<g stroke="'+(hot?tint:'#687686')+'"><path d="M327 '+y+'h'+(hot?17:8)+'"/><circle cx="321" cy="'+y+'" r="1.5" fill="'+(hot?tint:'#687686')+'"/></g>';
+ }
+ $('art').innerHTML='<svg viewBox="0 0 410 252" xmlns="http://www.w3.org/2000/svg">'+
+ '<defs>'+
+ '<linearGradient id="coolTop" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#4d5e70"/><stop offset="1" stop-color="#26303b"/></linearGradient>'+
+ '<linearGradient id="coolEdge"><stop stop-color="#202934"/><stop offset=".5" stop-color="#415060"/><stop offset=".501" stop-color="#141d28"/><stop offset="1" stop-color="#303d49"/></linearGradient>'+
+ '<linearGradient id="hotEdge"><stop stop-color="'+tint+'"/><stop offset=".5" stop-color="'+tint+'"/><stop offset=".501" stop-color="#181a21"/><stop offset="1" stop-color="'+tint+'"/></linearGradient>'+
+ '<linearGradient id="hotTop" x1=".1" y1="0" x2=".85" y2="1"><stop stop-color="'+tint+'"/><stop offset=".94" stop-color="#34323a"/></linearGradient>'+
+ '<pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M0 0L6 6" stroke="#eee" opacity=".22" stroke-width=".6"/></pattern>'+
+ '<radialGradient id="aura"><stop stop-color="'+tint+'" stop-opacity=".16"/><stop offset="1" stop-color="'+tint+'" stop-opacity="0"/></radialGradient></defs>'+
+ '<ellipse fill="url(#aura)" cx="205" cy="145" rx="185" ry="124"/>'+
+ '<g fill="none" stroke="#748393" opacity=".55" stroke-dasharray="3 5"><path d="M33 83l344 161M33 244 377 83M205 18v231M44 163h323"/></g>'+
+ rings+ticks+'<path d="M45 163h10m-5-5v10m310-5h10m-5-5v10M205 229v12" stroke="#b1bdcc"/>'+
+ '<g class="artBody">'+layers+'</g>'+marks+
+ '<path d="M76 71v-7h8M334 201v7h-8M76 201v7h8M334 48v-7h-8" stroke="#90a1b5" fill="none" opacity=".65"/>'+
+ '<text x="339" y="31" text-anchor="end" class="datum">'+(records?'LOG':'SIM')+' / 05</text></svg>';
+}
+const phases=[
+ ['IDLE','待机','可开始模拟演练，或从上方选择异常场景。'],
+ ['PREPARE','平台下降','第 1 步 · 软件阶段示意，未读取实际位置。'],
+ ['FEED_UP','平台上升','第 2 步 · 示例只显示当前软件阶段。'],
+ ['LOAD','拉弦','第 3 步 · 当前没有真实的传感器数据。'],
+ ['COCK','扳机扣紧','第 4 步 · 阶段名称无法证明机构已经到位。'],
+ ['RETURN_HOME','回程','第 5 步 · 下一张样例展示等待确认。'],
+ ['WAIT_RELEASE','等待人工确认','五步样例已展示完毕，页面会留在此处等待选择。'],
+ ['RELEASE','释放中','正在展示释放阶段的静态样例，不代表实际出镖。'],
+ ['FAULT','故障停机','演练已锁定，请查看故障原因。']
+];
+const faults=['无流程故障','反馈或零位未就绪','反馈数据非法','自动配置非法','阶段超时','保持条件丢失',
+  '启动编号异常变化','电机行程越界','跟踪误差（旧码）','双机同步差（旧码）','单程运动超时','调度间隔过长'];
+// Only the built-in scene index can navigate through the local rehearsal.
+// No authorization is inferred from an imported state or its button flags.
+const library=[
+ ['正常待机',0],['第 1 步 · 下降',1],['第 2 步 · 上升',2],['第 3 步 · 拉弦',3],
+ ['第 4 步 · 扣紧',4],['第 5 步 · 回程',5],['等待人工确认',6],['释放中',7],
+ ['未连接',0,{connected:false}],['等待回报',0,{board:null}],
+ ['回报已过期',6,{board:{age_s:2.1}}],['控制离线',0,{board:{online:false,armed:false}}],
+ ['联锁未就绪',0,{board:{armed:false}}],['手动模式',0,{board:{manual_mode:true}}],
+ ['主机急停',0,{host:{estop:true}}],['两端急停',0,{host:{estop:true},board:{estop:true,online:false,armed:false}}],
+ ['流程故障 · 超时',8,{board:{auto_fault:4}}],['未知故障',8,{board:{auto_fault:15}}],
+ ['未知阶段',14],['服务不可达',0,{service:false,connected:false,board:null}]
+];
+const idle=0, stopScene=15;
+let scene=idle, records=null, recordIdx=0, tab='rack', pending=null, armTimer, expireTimer, stopSnapshot=null;
+let events=[], frozen=false, unread=0, observed=0, fileEpoch=0, toastTimer;
+const checklist=new Set();
+const fmt=(v)=>Number.isFinite(v)?String(v):'—';
+const num=v=>Number.isFinite(v)&&v>=0?v:null;
+const int=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+const bool=v=>typeof v==='boolean'?v:null;
+const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+function example(i){
+ const [,n,change={}]=library[i];
+ const b={auto_state:n,auto_fault:0,online:true,armed:true,manual_mode:false,estop:false,
+          age_s:0.05,rx_ok:104,rx_bad:0,completed_cycles:observed%16,uptime_s:42.3};
+ return {service:change.service??true,connected:change.connected??true,
+   port:'模拟通道 A',board:change.board===null?null:{...b,...change.board},
+   host:{estop:false,shots:observed,...change.host},
+   link:{tx:104,tx_short:0,rx_status:52,garbage:0,rate_hz:20}};
+}
+function current(){return records?records[recordIdx].state:stopSnapshot||example(scene)}
+function describe(s){
+ const conn=bool(s.connected), raw=conn===true&&obj(s.board)?s.board:null;
+ const age=num(raw?.age_s);
+ const board=raw&&age!==null&&age<1.5?raw:null;
+ const code=int(board?.auto_fault),stage=int(board?.auto_state);
+ const hostStop=bool(s.host?.estop),boardStop=bool(board?.estop);
+ const match=phases[stage];
+ const result={conn,raw,age,board,code,stage,hostStop,boardStop,progress:null};
+ const wrap=(name,title,desc,tone='warn',progress=null)=>({...result,name,title,desc,tone,progress});
+ if(hostStop===true||boardStop===true){
+   const who=hostStop&&boardStop?'两端急停标志均已置位。':boardStop?'板端报告了急停。':'主机已锁定，板端急停未确认。';
+   return wrap('E-STOP',records?'急停记录':'模拟急停',who+' 实际输出状态未知。','bad');
+ }
+ if(s.service===false)return wrap('UNAVAILABLE','服务不可达','无法取得状态，不能沿用上一次的显示。');
+ if(conn!==true)return wrap('DISCONNECTED',conn===false?'串口未连接':'连接未知','未建立连接，已忽略残留的板端数据。');
+ if(typeof s.error==='string'&&s.error.trim())return wrap('ERROR','通信异常','记录中包含通信错误，状态请交给电控核对。','bad');
+ if(!raw)return wrap('NO DATA','等待回报','串口已打开，尚未收到板端状态。无法判断固件类型。');
+ if(!board)return wrap('STALE',age===null?'帧龄未知':'状态已过期','最后一次回报无法代表当前状态。旧的阶段和联锁均已隐藏。');
+ if((code!==null&&code!==0)||stage===8)return wrap('FAULT','故障停机','请记录下方故障码。页面复位无法证明故障已清除。','bad');
+ if(board.manual_mode===true)return wrap('MANUAL','手动模式','记录显示手动模式，自动操作不可用。');
+ if(board.online===false)return wrap('OFFLINE','控制离线','有状态回报，但控制通道处于离线状态。');
+ if(board.armed===false)return wrap('INTERLOCK','联锁未就绪','接收条件未满足。状态回报不能代表联锁就绪。');
+ if(!match)return wrap('UNKNOWN','未知阶段','阶段编号 '+fmt(stage)+' 无法识别，操作已锁定。');
+ if(code===null || (hostStop===null&&s.source!=='serial-monitor')||boardStop===null||board.manual_mode!==false||board.online!==true||board.armed!==true)
+   return wrap('INCOMPLETE','状态不完整','部分字段缺失或格式异常。灰色横线表示未知。');
+ return wrap(match[0],match[1],records?'这是记录当时的软件阶段。仅供回看，无法判断设备当前状态。':match[2],'',stage);
+}
+function lamp(value,yes,no,on='ok',off='warn'){
+ return value===true?[yes,on]:value===false?[no,off]:['—','muted'];
+}
+function statusStrip(s,d){
+ const {conn,board,hostStop,boardStop,age,code}=d;
+ const list=[
+   [records?'本地服务':'模拟服务',lamp(records?null:s.service,'可达','不可达','ok','bad')],
+   ['串口连接',lamp(conn,'已打开','未连接')],
+   ['状态回报',lamp(age===null?null:age<1.5,records?'当时有效':'新鲜','已过期')],
+   ['控制通道',lamp(board?.online,'在线','离线')],
+   ['接收联锁',lamp(board?.armed,'就绪','未就绪')],
+   ['主机急停',lamp(hostStop,'已锁定','未触发','bad','ok')],
+   ['板端急停',lamp(boardStop,'已上报','未触发','bad','ok')],
+   ['流程故障',d.stage===8 && !code?['故障停机','bad']:lamp(code===null?null:code!==0,'故障 '+code,'无故障','bad','ok')]
+ ];
+ $('status').replaceChildren(...list.map(([key,[value,color]])=>{
+   const part=el('div','indicator'),dd=el('dd',color);
+   dd.append(el('span','lamp'),document.createTextNode(value));
+   part.append(el('dt','',key),dd);return part;
+ }));
+}
+function measures(s,d,full){
+ const b=d.board,l=s.link,h=s.host;
+ const values=[['状态帧龄',d.age===null?null:Math.round(d.age*1000),'ms'],['有效帧',int(b?.rx_ok)],['坏帧',int(b?.rx_bad)],
+   ['运行计时',num(b?.uptime_s),'s'],['主机已发',int(l?.tx)],['收到状态',int(l?.rx_status)]];
+ if(full)values.push(['短写',int(l?.tx_short)],['杂字节',int(l?.garbage)],['配置频率',num(l?.rate_hz),'Hz'],
+   ['板端周期',int(b?.completed_cycles)],['观察完成数',int(h?.shots)],['回报阶段号',int(b?.auto_state)]);
+ return values;
+}
+function fillMeasures(root,list){
+ root.replaceChildren(...list.map(([k,v,unit])=>{
+   const node=el('div'),dd=el('dd',v===null?'muted':'',fmt(v));
+   if(unit&&v!==null)dd.append(el('small','',unit));
+   node.append(el('dt','',k),dd);return node;
+ }));
+}
+function stages(n){
+ const count=n===null?0:Math.min(n,7);
+ $('stages').replaceChildren(...['下降','上升','拉弦','扣紧','回程','等待确认'].map((name,i)=>{
+   const li=el('li',i+1<count?'done':i+1===count?'current':'');
+   const marker=el('i');
+   if(count>i+1)marker.append(icon('check'));
+   else if(i===5)marker.append(icon('flag'));
+   else marker.textContent=i+1;
+   if(count===i+1)li.setAttribute('aria-current','step');
+   li.append(marker,el('span','',name));return li;
+ }));
+}
+function toast(text){
+ clearTimeout(toastTimer);$('toast').textContent=text;
+ toastTimer=setTimeout(()=>$('toast').textContent='',3500);
+}
+function record(msg,level='info'){
+ const when=new Date();
+ events.unshift({msg,level,t:when.toTimeString().slice(0,8)+'.'+String(when.getMilliseconds()).padStart(3,'0')});
+ if(events.length>150)events.pop();
+ if(frozen){unread++;pauseText()}else drawFeed();
+}
+function pauseText(){
+ label($('pause'),frozen?'play':'pause',frozen?'继续跟随'+(unread?' ('+unread+')':''):'暂停跟随');
+ $('pause').setAttribute('aria-pressed',String(frozen));
+}
+function rowOf(entry){
+ const colors={ok:'正常',info:'信息',warn:'注意',error:'异常'};
+ const level=Object.hasOwn(colors,entry.level)?entry.level:'info';
+ const r=el('div','entry');
+ r.append(el('time','',entry.t),el('b',level==='error'?'bad':level,colors[level]),el('span','',entry.msg));
+ return r;
+}
+function drawFeed(){
+ $('feed').replaceChildren(...events.map(rowOf));
+ $('feed').scrollTop=0;
+}
+function resetFeed(){
+ frozen=false;unread=0;events=[];pauseText();drawFeed();
+}
+function startFeed(){
+ resetFeed();
+ record('已进入离线模拟，未连接任何设备。');
+ record('已载入本地示例，所有读数均为模拟值。');
+ record('当前为正常待机，可开始新手自检。','ok');
+}
+function render(){
+ const s=current(),d=describe(s);
+ const readOnly=!!records;
+ $('scene').value=String(readOnly?recordIdx:scene);
+ label($('modeTag'),readOnly?'history':'offline',readOnly?'记录回看':'离线模拟');
+ $('enum').textContent=d.name;
+ $('stageTitle').textContent=d.title;
+ $('stageTitle').className=(d.title.length>=6?'long ':'')+d.tone;
+ $('stageHint').textContent=d.desc;
+ const text=d.code===null?'故障状态未知':d.stage===8&&d.code===0?'故障阶段，原因未报告':faults[d.code]||'未知故障';
+ const prefix=d.code===null?'—':String(d.code).padStart(2,'0');
+ const fault=$('faultNote');
+ fault.className=d.code?'bad':'';
+ fault.replaceChildren(el('strong','','故障码 '+prefix),el('span','',text));
+ stages(d.progress);
+ artwork(d.progress,d.tone,d.progress!==null);
+ $('count').textContent=checklist.size+'/4';
+ label($('controlTitle'),readOnly?'history':'pad',readOnly?'回看记录':'模拟操作');
+ label($('teleTitle'),'pulse',readOnly?'记录数值':'模拟遥测');
+ $('actions').hidden=$('stopZone').hidden=$('check').hidden=readOnly;
+ $('snapshot').hidden=!readOnly;
+ if(readOnly){
+   $('position').textContent='记录 '+(recordIdx+1)+' / '+records.length;
+   $('caseName').textContent=records[recordIdx].name;
+   $('observation').textContent=s.source==='serial-monitor'?'串口接收快照，仅表示保存当时的状态。此来源不含主机急停标志。':'此页只显示文件内容。没有时间戳的样例也可以单独查看。';
+   $('prevRecord').disabled=recordIdx===0;
+   $('nextRecord').disabled=recordIdx===records.length-1;
+   $('hintText').textContent='历史样例只读，不会续期或连接任何服务。';
+ }else{
+   paintControls();
+ }
+ statusStrip(s,d);
+ fillMeasures($('values'),measures(s,d,false));
+}
+function options(){
+ const groups=records?[['文件内容',records.map((r,i)=>[r.name,i])]]:
+   [['流程演练',library.slice(0,8).map(([name],i)=>[name,i])],['异常演练',library.slice(8).map(([name],i)=>[name,i+8])]];
+ $('scene').replaceChildren(...groups.map(([caption,list])=>{
+   const g=el('optgroup');g.label=caption;
+   for(const [name,i] of list){g.append(new Option(name,String(i)))}
+   return g;
+ }));
+}
+function confirmId(id){
+ return (id==='prepare'&&scene===idle)||(id==='release'&&scene===6)||(id==='cancel'&&[14,15].includes(scene));
+}
+function paintControls(){
+ const advance=[1,2,3,4,5,7].includes(scene);
+ const locked=scene>7;
+ const emergency=[14,15].includes(scene);
+ const resetAllowed=emergency||!locked&&scene!==idle;
+ $('next').hidden=!advance;
+ $('prepare').hidden=$('release').hidden=advance;
+ $('prepare').disabled=scene!==idle;
+ $('release').disabled=scene!==6;
+ $('cancel').disabled=!resetAllowed;
+ $('stop').classList.toggle('active',emergency);
+ label($('prepare'),'play','模拟准备');
+ label($('release'),scene===6?'next':'lock','模拟释放');
+ $('release').classList.toggle('primary',scene===6);
+ label($('next'),'next',scene===7?'查看结束样例':scene===5?'查看等待样例':'查看下一步');
+ label($('cancel'),'undo',emergency?'重置急停演练':'取消 / 复位');
+ const msg=emergency?'当前为模拟锁定。重置只会回到待机样例。':
+   locked?'已锁定普通演练。选择「正常待机」退出异常样例。':
+   scene===0?'点「模拟准备」，半秒后再点「再次确认」。':
+   scene===6?'仅在此样例可模拟释放。没有倒计时，也不会自动继续。':
+   scene===7?'查看结束样例后回到待机，观察完成数加一。':
+   '每点一次切换一张样例。进度只表示软件阶段。';
+ $('hintText').textContent=msg;
+ if(pending){
+   const btn=$(pending.id);
+   const ready=performance.now()-pending.since>=500;
+   label(btn,'check',pending.id==='cancel'?'确认重置':'再次确认');
+   btn.setAttribute('aria-describedby','hintText');
+   $('hintText').textContent=ready?'请在 4 秒内再点同一个按钮。按 Esc 可放弃。':'请稍等半秒，再点同一个按钮确认。';
+ }
+}
+function dropConfirmation(logIt=false){
+ clearTimeout(armTimer);clearTimeout(expireTimer);
+ if(!pending)return;
+ $(pending.id).removeAttribute('aria-describedby');
+ pending=null;
+ paintControls();
+ if(logIt)record('已放弃本次确认，场景保持不变。','warn');
+}
+function changeScene(id,text,level,override=null){
+ dropConfirmation();
+ scene=id;stopSnapshot=override;
+ if(id===10||id===16)checklist.add('exception');
+ render();
+ const d=describe(current());
+ record(text||'切换至「'+library[id][0]+'」样例。',level||(d.tone==='bad'?'error':d.tone||'info'));
+}
+function emergencyStop(){
+ if(tab!=='rack'||records)return;
+ if($('modal').open)$('modal').close();
+ dropConfirmation();fileEpoch++;
+ if(frozen){frozen=false;unread=0;pauseText()}
+ checklist.add('stop');
+ const prior=current(),d=describe(prior);
+ if(!d.board||d.board.online!==true||d.board.manual_mode||d.tone==='bad'||d.progress===null){
+   const next={...prior,host:{...prior.host,estop:true}};
+   const both=d.boardStop===true;
+   changeScene(both?stopScene:14,both?'两端急停样例仍在显示。':'仅模拟主机锁定，板端急停未确认。','error',next);
+ }else{
+   changeScene(stopScene,'仅模拟急停，未向任何设备发出指令。','error');
+ }
+ toast('演练已停止。此按钮无法停止实机。');
+}
+function action(id){
+ if(tab!=='rack'||records||document.hidden||$('modal').open)return;
+ if(id==='next'){
+   if(scene>=1&&scene<=5){
+     if(scene===5)checklist.add('wait');
+     changeScene(scene+1);
+   }else if(scene===7){
+     observed++;changeScene(idle,'示例已结束，观察完成数加一。','ok');
+   }
+   return;
+ }
+ if(id==='cancel'&&scene>0&&scene<=7){
+   changeScene(idle,'已取消本轮演练，返回待机。');
+   return;
+ }
+ if(!confirmId(id))return;
+ if(pending?.id!==id){
+    dropConfirmation();
+    const p={id,since:performance.now(),scene};
+    pending=p;
+    paintControls();
+    record('等待二次确认，4 秒后自动放弃。','warn');
+    armTimer=setTimeout(()=>{if(pending===p)paintControls()},510);
+    expireTimer=setTimeout(()=>{if(pending===p)dropConfirmation(true)},4000);
+    return;
+ }
+ const elapsed=performance.now()-pending.since;
+ if(elapsed<500)return toast('两次点击太快，请稍等半秒再确认。');
+ if(elapsed>4000||pending.scene!==scene){dropConfirmation(true);return}
+ dropConfirmation();$('toast').textContent='';
+ if(id==='prepare'){checklist.add('start');changeScene(1,'演练已开始，当前为第 1 张阶段样例。','ok')}
+ if(id==='release')changeScene(7,'已切换到释放样例，未操作设备。','info');
+ if(id==='cancel')changeScene(0,'已重置模拟急停，实机状态未知。','info');
+}
+for(const id of ['prepare','release','next','cancel'])$(id).onclick=()=>action(id);
+$('stop').onclick=emergencyStop;
+function restore(){
+ const starting=!!records||!events.length;
+ dropConfirmation();records=null;recordIdx=0;fileEpoch++;observed=0;scene=0;stopSnapshot=null;
+ options();
+ if(starting)startFeed();else record('回到模拟待机，观察完成数已清零。');
+ render();
+}
+function drawRecord(i){
+ if(!records||i<0||i>=records.length)return;
+ recordIdx=i;resetFeed();
+ const s=current();
+ const lines=Array.isArray(s.log)?s.log.slice(-80):[];
+ for(const item of lines){
+   if(!obj(item)||typeof item.msg!=='string')continue;
+   events.unshift({t:typeof item.t==='string'?item.t.slice(0,12):'—',
+    level:['info','warn','error','ok'].includes(item.level)?item.level:'info',msg:item.msg.slice(0,500)});
+ }
+ record('本地回看「'+records[i].name+'」。以下为文件记录。');
+ if(typeof s.error==='string'&&s.error.trim())record('记录中的错误 · '+s.error.slice(0,250),'error');
+ if(typeof s.host?.last_action==='string'&&s.host.last_action.trim())record('原记录提示 · '+s.host.last_action.slice(0,200));
+ render();
+}
+$('scene').onchange=()=>{fileEpoch++;const i=Number($('scene').value);if(records)drawRecord(i);else changeScene(i)};
+$('prevRecord').onclick=()=>drawRecord(recordIdx-1);
+$('nextRecord').onclick=()=>drawRecord(recordIdx+1);
+$('reset').onclick=$('backToSim').onclick=()=>{restore();toast('已返回模拟待机。本次自检进度保留。')};
+$('pause').onclick=()=>{
+ frozen=!frozen;
+ if(!frozen){unread=0;drawFeed()}
+ pauseText();
+};
+$('save').onclick=()=>{
+ dropConfirmation(true);
+ const body=events.map(e=>[e.t,e.level,String(e.msg).replace(/[\r\n]+/g,' ')].join('  '));
+ const text=(records?'导入记录回看':'镖架离线模拟')+' · 界面记录，不能视作设备执行凭证\n'+body.join('\n');
+ const a=el('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/plain;charset=utf-8'}));
+ a.download='COMBAT-'+(records?'记录回看':'模拟演练')+'-'+Date.now()+'.txt';
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ toast('已导出本地日志，分享前请检查内容。');
+};
+function switchTab(next){
+ if(next===tab)return;
+ fileEpoch++;dropConfirmation(true);tab=next;
+ const rack=tab==='rack';
+ $('rackTab').setAttribute('aria-pressed',String(rack));
+ $('baseTab').setAttribute('aria-pressed',String(!rack));
+ $('rack').hidden=$('tools').hidden=!rack;$('targetPanel').hidden=rack;
+ $('title').textContent=rack?'镖架遥控台':'基地靶记录';
+ if(rack){
+   if(records)render();
+   else changeScene(0,'已返回镖架，之前的待确认操作已取消。');
+ }else label($('modeTag'),'history','记录回看');
+ $('toast').textContent='';
+}
+$('rackTab').onclick=()=>switchTab('rack');$('baseTab').onclick=()=>switchTab('base');
+function importButton(id,input){
+ $(id).onclick=()=>{
+   dropConfirmation(true);fileEpoch++;$(input).value='';$(input).click();
+ };
+}
+importButton('import','file');importButton('targetImport','targetFile');
+function readLocal(input,parse,apply){
+ $(input).onchange=async event=>{
+   const file=event.target.files?.[0];
+   if(!file)return;
+   if(file.size>2*1024*1024)return toast('文件超过 2 MB，请选择较小的记录。');
+   const ticket=++fileEpoch;
+   try{
+     const result=parse((await file.text()).replace(/^\uFEFF/,''));
+   if(ticket===fileEpoch){dropConfirmation();apply(result);$(input).value=''}
+   }catch(e){
+     if(ticket===fileEpoch)toast(input==='file'?'请使用有效的镖架 JSON 状态文件，最多 200 条。原场景已保留。':'未找到基地靶发送记录。请使用原页面导出的 TXT 文件。');
+   }
+ };
+}
+function parseRecords(text){
+ const data=JSON.parse(text),list=Array.isArray(data)?data:[data];
+ if(!list.length||list.length>200)throw Error('size');
+ return list.map((item,i)=>{
+   const s=obj(item)&&Object.hasOwn(item,'state')?item.state:item;
+   if(!obj(s)||typeof s.connected!=='boolean'||!Object.hasOwn(s,'board')||!(s.board===null||obj(s.board)))throw Error('state');
+   const name=(typeof item.case==='string'&&item.case.trim())?item.case.trim().slice(0,64):'状态记录 '+(i+1);
+   return {name,state:s};
+ });
+}
+readLocal('file',parseRecords,list=>{records=list;options();drawRecord(0);toast('已载入 '+list.length+' 条本地记录，当前为只读回看。')});
+readLocal('targetFile',text=>{
+ const rows=[];
+ for(const line of text.split(/\r?\n/)){
+   const m=line.match(/^(\d\d:\d\d:\d\d\.\d{3})\s+TX\s+(\S)\s+\[0x([a-fA-F0-9]{2})\]\s*(.*)$/);
+   if(m)rows.push({t:m[1],level:'info',pulse:m[2]==='P',msg:(m[2]+'  '+m[4]).slice(0,180)});
+ }
+ if(!rows.length)throw Error('empty');return rows;
+},rows=>{
+ const other=rows.filter(r=>!r.pulse);
+ fillMeasures($('targetStats'),[['写入记录',rows.length],['保活记录',rows.length-other.length],['其他写入',other.length]]);
+ $('targetTitle').textContent='已载入最近记录，最多列出 80 条非保活写入';
+ $('targetEvents').replaceChildren(...other.slice(0,80).map(rowOf));
+ $('targetClear').hidden=false;
+});
+$('targetClear').onclick=()=>{
+ fileEpoch++;$('targetEvents').replaceChildren();$('targetStats').replaceChildren();$('targetClear').hidden=true;$('targetTitle').textContent='查看基地靶的历史记录';
+};
+function modal(title,markup){
+ dropConfirmation(true);
+ $('dialogTitle').textContent=title;
+ $('body').innerHTML=markup;
+ if(!$('modal').open)$('modal').showModal();
+ $('modal').scrollTop=0;
+}
+$('close').onclick=()=>$('modal').close();
+$('modal').onclick=e=>{
+ if(e.target!==$('modal'))return;
+ const r=e.target.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();
+};
+$('check').onclick=()=>{
+ modal('新手自检 · '+checklist.size+' / 4','<p>下面四项只检验界面。关闭窗口后就能操作，勾选结果会自动更新。</p><h3>本次已完成</h3><ul id="checklist"></ul><div class="foot"><button id="clearCheck">清空勾选</button><button class="primary" id="gotIt">回到界面</button></div>');
+ for(const [key,title,tip] of [
+   ['start','开始一次双确认演练','选「正常待机」，点「模拟准备」，等半秒，再点「再次确认」。'],
+   ['wait','走完五张阶段样例','按橙色按钮逐张查看，到「等待人工确认」时页面会停下。'],
+   ['stop','检查急停提示','点「模拟急停」，确认主机和板端的模拟标志分开显示。'],
+   ['exception','检查异常时的按钮','从场景菜单选「回报已过期」或「流程故障 · 超时」，观察两个普通按钮变灰。']
+ ]){
+   const li=el('li',checklist.has(key)?'ok':'muted');
+   li.append(icon(checklist.has(key)?'check':'circle'));
+   const desc=el('div','',title);desc.append(el('small','',tip));li.append(desc);$('checklist').append(li);
+ }
+ $('clearCheck').onclick=()=>{checklist.clear();$('count').textContent='0/4';$('modal').close();$('check').click()};
+ $('gotIt').onclick=()=>$('modal').close();
+};
+$('more').onclick=()=>{
+ modal('全部数据','<p class="notice">以下数值来自'+(records?'导入时的文件快照':'内置模拟样例')+'。横线代表未知，计数不等于实际动作次数。</p><dl id="facts" class="readings"></dl><h3>怎么看这些数值</h3><p>状态帧龄是记录时距上次状态回报的时间，单位为毫秒。有效帧只表示格式通过检查。运行计时和板端周期可能回绕变小。观察完成数只统计软件阶段的变化。</p>');
+ const s=current();
+ fillMeasures($('facts'),measures(s,describe(s),true));
+};
+function showHelp(){
+ modal('遥控台使用说明','<p class="notice">这是一套离线界面。无需上电、配对蓝牙或打开串口。红色按钮只演示急停提示，不能停止真实设备。</p>'+
+ '<h3>第一次使用</h3><ol><li>选上方「镖架」，点场景菜单旁的圆箭头。看到「待机」和「离线模拟」就可以开始。</li>'+
+ '<li>打开「新手自检」。每完成一项，页面会自动勾选。随时可以回来查看进度。</li>'+
+ '<li>点「模拟准备」，等半秒再点「再次确认」。超过 4 秒或按 Esc 会放弃本次确认。</li>'+
+ '<li>点橙色按钮逐张查看。到「等待人工确认」后不会自行继续。可以点「取消 / 复位」结束演练，或用「模拟释放」查看最后一张样例。</li>'+
+ '<li>点「模拟急停」后，普通演练锁定。再从场景菜单选「回报已过期」，检查灰色横线和锁定提示。</li></ol>'+
+ '<h3>常见问题</h3><details open><summary>为什么按钮变灰了？</summary><p>先读按钮下方的提示。样例断开、缺少回报、过期、有故障或处于手动模式时，不能继续普通演练。点顶部圆箭头可回到待机样例。</p></details>'+
+ '<details><summary>如何看别人发来的文件？</summary><p>在「镖架」点「导入记录」选择 JSON 文件。用「上一条」「下一条」切换，点「返回离线模拟」退出。回看只反映记录当时的情况。基地靶的 TXT 要在「基地靶」页打开。</p></details>'+
+ '<details><summary>如何保存测试情况？</summary><p>在「事件日志」点「导出」，把下载的文本和你看到的问题一起交给负责人。「暂停跟随」只冻结列表显示，记录仍会添加。关闭或刷新页面前先导出。</p></details>'+
+ '<details><summary>按键和颜色代表什么？</summary><p>橙色为当前可选项，绿色为样例中的正常状态，黄色提醒注意，红色表示故障或模拟急停。「—」表示未知。按 1 或 2 可触发相应模拟按钮，0 对应取消或模拟复位。按空格触发模拟急停。输入、菜单、回看和帮助窗口中不启用数字快捷键。</p></details>'+
+ '<div class="foot"><button class="primary" id="guideDone">知道了</button></div>');
+ $('guideDone').onclick=()=>$('modal').close();
+}
+$('help').onclick=showHelp;
+document.addEventListener('keydown',e=>{
+ if(tab!=='rack'||records||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.keyCode===229)return;
+ if(e.key==='Escape'){dropConfirmation(true);return}
+ if(e.target.closest('select,textarea,input,[contenteditable=true]'))return;
+ if($('modal').open)return;
+ if(e.code==='Space'){
+   e.preventDefault();if(!e.repeat)emergencyStop();return;
+ }
+ if(e.repeat&&e.key==='Enter'&&e.target.closest('button')){e.preventDefault();return}
+ if(!e.repeat&&['1','2','0'].includes(e.key)){
+   e.preventDefault();action({'1':'prepare','2':'release','0':'cancel'}[e.key]);
+ }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dropConfirmation(true)});
+window.addEventListener('blur',()=>dropConfirmation(true));
+window.addEventListener('pagehide',()=>dropConfirmation());
+restore();
+</script>
+</body>
+</html>
