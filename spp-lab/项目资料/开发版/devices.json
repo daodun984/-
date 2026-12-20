@@ -1,0 +1,91 @@
+{
+  "devices": [
+    {
+      "id": "A",
+      "name": "镖架",
+      "panel": "stages",
+      "commands": [
+        {
+          "label": "准备",
+          "button": "load",
+          "key": "1",
+          "shortcut": "1",
+          "api": "/api/key"
+        },
+        {
+          "label": "人工释放",
+          "button": "fire",
+          "key": "2",
+          "shortcut": "2",
+          "api": "/api/key"
+        },
+        {
+          "label": "取消 / 复位",
+          "button": "reset",
+          "key": "0",
+          "shortcut": "0",
+          "api": "/api/key"
+        },
+        {
+          "label": "急停",
+          "button": "halt",
+          "key": "estop",
+          "shortcut": "Space",
+          "api": "/api/key"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "基地靶",
+      "panel": "sensor",
+      "commands": [
+        {
+          "label": "随机固定目标",
+          "key": "0",
+          "hex": "30"
+        },
+        {
+          "label": "随机移动目标",
+          "key": "1",
+          "hex": "31"
+        },
+        {
+          "label": "末端移动目标",
+          "key": "2",
+          "hex": "32"
+        },
+        {
+          "label": "中点固定目标",
+          "key": "3",
+          "hex": "33"
+        },
+        {
+          "label": "使能请求",
+          "key": "E",
+          "hex": "45"
+        },
+        {
+          "label": "禁能请求",
+          "key": "D",
+          "hex": "44"
+        },
+        {
+          "label": "单次事件",
+          "key": "F",
+          "hex": "46"
+        },
+        {
+          "label": "心跳",
+          "key": "P",
+          "hex": "50"
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "透传终端",
+      "panel": "terminal"
+    }
+  ]
+}

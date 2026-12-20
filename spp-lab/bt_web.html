@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPP Lab · 设备控制台</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#162c42;font:14px "Microsoft YaHei",sans-serif}.wrap{width:min(1200px,94%);margin:auto}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.grow{flex:1}header{background:#112438;color:white;position:sticky;top:0;z-index:2;margin-bottom:22px}header .row{min-height:76px;padding:10px 0}strong{font:bold 23px Arial}.sub{color:#bac9d6;border-left:1px solid #526274;padding-left:14px}small{background:#d8f6ef;color:#007467;padding:5px 9px;border-radius:6px;font:bold 12px monospace}button,input,select{font:inherit;color:inherit}button,select,#data{background:white;border:1px solid #cdd8e2;padding:0 14px;height:40px;border-radius:8px;cursor:pointer;font-weight:600}button:hover:enabled{filter:brightness(.94);border-color:#678}button:disabled,select:disabled{cursor:default;background:#edf1f5!important;color:#8492a2!important;border-color:#dde5ec!important}#stop{background:#da303d;color:white;border:0;height:46px;font-size:16px}kbd{font:12px monospace;border:1px solid currentColor;border-radius:4px;padding:2px 5px;margin-left:6px;opacity:.85}.primary{background:#007d73;color:white;border-color:transparent}section{padding:22px 24px;background:white;border:1px solid #dce4eb;border-radius:14px;box-shadow:0 3px 8px #17395704;margin-bottom:16px}.controls{align-items:end;color:#53677b;font-size:13px}.controls select{display:block;margin-top:7px;min-width:150px;color:#17324a;font-size:14px}.controls span,.controls b{line-height:40px}#refresh{font-size:21px}.grid{display:grid;grid-template-columns:2.1fr 1fr;gap:16px}h2{font-size:18px;margin:0}#status,.ok{color:#00796c}.warn,#halt{color:#c82e3b}#halt{background:#fff3f4;border-color:#ffc0c6}#steps{display:flex;margin:32px 0;gap:4px}.step{flex:1;text-align:center;color:#718299;font-size:12px}.step:before{content:attr(data-n);display:block;margin:0 auto 10px;background:#edf2f6;border-radius:9px;font:bold 18px/44px monospace}.done:before{background:#d4f4ee;color:#00796c}.active:before{background:#007d73;color:white}.actions button,.tests button{flex:auto;padding:0 8px}#fault{background:#f3f6fa;padding:13px;border-radius:8px}.gates{justify-content:space-between;font-size:13px}.tests{gap:6px;margin-top:10px}.tests button,#stream button,#stream select,.console button{font-size:12px;height:32px}#metrics{display:grid;grid-template-columns:repeat(5,1fr);padding:18px 0}#metrics div{padding-left:12%;border-left:1px solid #e2e8ef;color:#677a90;font:14px monospace}#metrics div:first-child{border:none}#metrics b{display:block;margin-top:6px;color:#162e45;font:bold 21px monospace}.console,pre{background:#122539;color:#dbe6ef}.console .row{border-bottom:1px solid #314357;padding-bottom:12px}.console button{background:#233b51;border-color:#45586c}#logs,pre{height:160px;overflow:auto;font:13px/1.95 Consolas,monospace;overflow-wrap:anywhere}#logs{padding-top:10px}time{color:#90abc1}.INFO{color:#5ee2cd}.WARN{color:#ffcd76}.ERROR{color:#ff929b}footer{text-align:center;color:#687b8e;font-size:12px;margin:20px}#terminal,#stream{margin-top:20px}#data{min-width:100px;cursor:text}pre{padding:10px;white-space:pre-wrap;border-radius:8px}#commands button{height:auto;padding:12px}
+@media(max-width:950px){.grid{display:block}.sub{display:none}section{padding:16px}.controls .grow{display:none}}
+@media(max-width:600px){header .row{gap:6px}#mode,#stop kbd{display:none}#stop{font-size:14px;padding:0 8px}.step{font-size:10px}.step:before{font-size:14px}#metrics{grid-template-columns:repeat(3,1fr);row-gap:14px}#metrics b{font-size:16px}.controls select{min-width:100px}#steps{gap:2px}.actions{display:grid;grid-template-columns:1fr 1fr}}
+[hidden]{display:none!important}
+
+
+#phase{font-size:22px;font-weight:bold;margin:20px 0 0}
+#steps{margin:18px 0 24px;gap:5px}
+.step{min-width:0}
+#fault{white-space:pre-line;line-height:1.7}
+#flags{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:#718299}
+#confirm,#report,#reading,#sensor p{font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+#confirm:empty,#report:empty{display:none}
+#commands{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#commands button{text-align:left}
+#metrics{grid-template-columns:repeat(6,1fr);row-gap:18px}
+.controls select{max-width:290px}
+.OK{color:#80e8a4}
+@media(max-width:650px){#metrics{grid-template-columns:repeat(3,1fr)}#steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.step{font-size:12px}.step:before{line-height:28px;margin-bottom:4px}#commands button{font-size:12px;padding:8px}}
+
+#matchBox p,#matchBox details{font-size:13px;line-height:1.7;color:#53677b}
+#matchBox summary{cursor:pointer}
+#matchBox #matchHint{font-weight:600;color:#036d66;background:#e8f7f5;padding:12px;border-radius:7px}
+#events button{flex:auto}
+
+
+.wrap{max-width:1090px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+nav button{height:72px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:19px;background:#fff;color:#466078;border-radius:13px}
+nav button[aria-pressed=true]{background:#006f66!important;color:#fff!important;border-color:#006f66!important;box-shadow:0 5px 12px #00786f22}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #20abcb;outline-offset:3px}
+.controls{padding:16px 22px;align-items:center}
+.controls select{display:inline-block;margin:0 0 0 12px}
+.controls button{height:44px}
+#btGuide{background:#f9fcff;padding:17px 22px;color:#496079}
+#btGuide p{margin:8px 0;line-height:1.7}
+#identity:empty{display:none}
+#bindingB{color:#007569}
+#btGuide #forget{margin-left:auto;font-size:13px;height:34px}
+#commands{margin:18px 0 12px;gap:10px}
+#commands button{min-height:50px;font-size:15px;border-radius:10px}
+#commands button:nth-child(-n+4):enabled{background:#e8f7f5;border-color:#a3dcd6;color:#006c62}
+#commands button:nth-child(6):enabled{color:#b42332;background:#fff3f4}
+summary{cursor:pointer;font-weight:600;color:#405c74;line-height:2.2}
+#settings,#tools{border-top:1px solid #dce4eb;padding:10px 0 0;margin-top:14px}
+#tools{margin:0 0 24px}
+#tools>summary{padding:6px 12px}
+#protocol{display:block;margin-top:10px}
+#events{gap:10px}
+#events button{min-height:46px}
+#matchHint{margin:18px 0}
+#roundNote{font-weight:600}
+#status{font-size:13px;color:#577187}
+#reading{margin-bottom:0}
+@media(max-width:640px){nav{gap:6px}nav button{height:55px;font-size:15px;gap:6px;padding:0 4px}nav svg{width:19px}.controls{padding:14px;gap:8px}.controls label{width:100%}.controls select{max-width:70%}.controls span,.controls b{line-height:24px}#commands button{font-size:13px;padding:8px}.grid section{padding:16px}#stop{font-size:13px}#btGuide{font-size:13px}}
+
+.roles{margin:10px 0}
+.roles button{font-size:13px;height:34px}
+#modeHint{color:#006f66;font-weight:600}
+#commands button[aria-pressed=true]{border-color:#007d73!important;box-shadow:inset 0 0 0 1px #007d73}
+#currentBinding{color:#007569}
+</style>
+
+<header><div class="wrap row">
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#23d6bb"/><path d="M10 11L25 24L18 30V6L25 12L10 25" stroke="#112638" stroke-width="2.5"/></svg>
+<strong>SPP Lab</strong><span class="sub">设备控制台</span><small id="mode">LOCAL</small>
+<span class="grow"></span><button id="stop">◉　镖架急停　<kbd>Space</kbd></button>
+</div></header>
+<main class="wrap">
+<nav aria-label="选择操作模式">
+<button id="viewA" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M6 21V4h12v17M3 8h18M12 8v8M9 13l3 3 3-3"/></svg>镖架</button>
+<button id="viewB" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>基地靶</button>
+<button id="viewL" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5.66 5.66 0 0 1 8 8l-2 2M14 18l-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg>联动</button>
+</nav>
+<section class="row controls">
+<select id="profile" hidden aria-label="设备"></select>
+<label>连接方式<select id="port"></select></label>
+<button id="refresh" title="刷新串口" aria-label="刷新串口">↻</button><button id="quickBind" class="primary" hidden>识别基地靶</button>
+<button id="connect" class="primary" disabled>连接设备</button>
+<span class="grow"></span><b id="link">未连接</b><span id="heartbeat">心跳 —</span><span id="lost">丢包 —</span><span id="loss">坏帧率 —</span>
+</section>
+<section id="btGuide" hidden>
+<div class="row"><h2>核对蓝牙设备</h2><b id="currentBinding"></b><span class="grow"></span><button id="forget">清除绑定</button></div>
+<p id="bindTip">先在电脑上配对，建议只给基地靶上电。选择串口后核对模块连接灯，确认无误再绑定。</p>
+<p id="identity" role="status"></p>
+<div class="row" id="verify" hidden><button id="acceptPort" class="primary">确认这是基地靶</button><button id="cancelPort">取消并关闭</button></div>
+<div class="row roles"><b id="bindingA"></b><button id="bindA">识别镖架</button><b id="bindingB"></b><button id="bindB">识别基地靶</button></div>
+<details><summary>如何区分同名设备？</summary><p>每次只给待识别的模块上电，按连接灯确认角色。识别期间只读，不发送指令。收到有效镖架状态帧时禁止绑定为基地靶。没有回传时请勿猜测。编号仅在本页有效。镖架蓝牙直连只读，动作与急停依赖原本机服务。</p></details>
+</section>
+<div class="grid">
+<section>
+<div class="row"><small id="tag">A</small><h2 id="title">设备面板</h2><span class="grow"></span><b id="status">等待连接</b></div>
+<div id="matchBox" hidden>
+<p>镖架独立完成装填和发射。实际出镖后点「记录已发出」，再按肉眼观察选择结果。联动只向基地靶发送指令。</p>
+<div class="row"><label>选择目标 <select id="goal"><option value="3">M3 中点固定</option><option value="0">M0 随机固定</option><option value="1">M1 随机移动</option><option value="2">M2 末端移动</option><option value="out">前哨站</option></select></label>
+<button id="startRound" class="primary">开始联动</button><button id="endRound" hidden>结束联动并禁能</button><button id="swap" hidden>切至基地靶</button></div>
+<p role="status" id="matchHint"></p>
+<div id="events" class="row"><button id="launched" class="primary">记录已发出</button><button id="hit">目视命中</button><button id="miss">未命中</button><button id="resumeMotion">确认恢复往返</button><button id="home">请求回中</button></div>
+<p id="roundNote"></p></div>
+<div id="stages">
+<p id="phase"></p><details><summary>查看板端阶段</summary><div id="steps"></div></details>
+<div class="row actions"><button id="load" class="primary" disabled>准备 <kbd>1</kbd></button><button id="fire" disabled>人工释放 <kbd>2</kbd></button><button id="reset" disabled>取消 / 复位 <kbd>0</kbd></button><button id="halt">急停 <kbd>Space</kbd></button></div>
+</div>
+<p id="confirm" role="status"></p><div id="sensor" hidden><div id="single"><p id="modeHint" role="status"></p><div class="row" id="commands"></div><p>选择模式会同时请求使能。请现场确认标定和运动状态。</p></div>
+<details id="settings" open><summary>靶机协议设置</summary><label id="protocol" hidden>固件格式 <select id="format"><option value="byte">现有单字节</option><option value="frame">靶机单机版 · 6 字节 SUM8</option></select></label><p id="reading"></p></details></div>
+<div id="terminal" hidden><div class="row"><select id="tx" aria-label="发送格式"><option>ASCII</option><option>HEX</option></select><input id="data" class="grow" placeholder="输入发送内容" maxlength="1536"><button id="send" class="primary" disabled>发送</button></div></div>
+</section>
+<section><div class="row"><h2 class="grow">安全状态</h2><button id="auxReset" hidden disabled>取消 / 复位</button></div><p id="fault" role="status">等待后端状态</p>
+<div id="flags"></div><p id="report"></p><div class="row gates"><span>准备许可 <b id="g1">—</b></span><span>释放许可 <b id="g2">—</b></span></div>
+</section></div>
+<details id="tools"><summary>调试工具与日志</summary>
+<section><div class="row"><button id="viewC">透传终端</button><span>切换设备前请先断开连接</span></div>
+<div id="stream" hidden><div class="row">收发记录<select id="rx" aria-label="显示格式"><option>ASCII</option><option>HEX</option></select><span class="grow"></span><button id="clearRx">清屏</button></div><pre id="frames"></pre></div></section>
+<section id="metrics"></section>
+<section class="console"><div class="row"><h2>事件日志</h2><span class="grow"></span><label><input type="checkbox" id="follow" checked> 自动滚动</label><button id="clear">清空日志</button></div><div id="logs"></div></section>
+</details>
+</main><script>window.profileData={"devices":[{"id":"A","name":"镖架","panel":"stages","commands":[{"label":"准备","button":"load","key":"1","shortcut":"1","api":"/api/key"},{"label":"人工释放","button":"fire","key":"2","shortcut":"2","api":"/api/key"},{"label":"取消 / 复位","button":"reset","key":"0","shortcut":"0","api":"/api/key"},{"label":"急停","button":"halt","key":"estop","shortcut":"Space","api":"/api/key"}]},{"id":"B","name":"基地靶","panel":"sensor","commands":[{"label":"随机固定目标","key":"0","hex":"30"},{"label":"随机移动目标","key":"1","hex":"31"},{"label":"末端移动目标","key":"2","hex":"32"},{"label":"中点固定目标","key":"3","hex":"33"},{"label":"使能请求","key":"E","hex":"45"},{"label":"禁能请求","key":"D","hex":"44"},{"label":"单次事件","key":"F","hex":"46"},{"label":"心跳","key":"P","hex":"50"}]},{"id":"C","name":"透传终端","panel":"terminal"}]};</script>
+<script>"use strict";
+// 电控已确认：板载固件为蓝牙自动分支，协议按交接文档；测试前已卸除执行机构、弹体和储能。模拟端口仅用于回归。
+const $=id=>document.getElementById(id);
+const phases=["待机","平台下降","平台上升","拉弦","扳机扣紧","回程","等待确认","释放中","故障停机"];
+const enums="IDLE PREPARE FEED_UP LOAD COCK RETURN_HOME WAIT_RELEASE RELEASE FAULT".split(" ");
+const faults=["无自动流程故障","电机、yaw 反馈或零位未就绪","反馈数据非法","自动配置非法","阶段超时","保持、扣紧或释放条件丢失","运行中启动编号异常变化","电机行程越界","跟踪误差（旧码）","双机同步差（旧码）","单程运动超时未收敛","运动调度间隔超过 20 ms"];
+let devices=[],ports=[],d,s=null,stamp=-Infinity,epoch=0,busy=false,owner=false,paused=false;
+let blocked=false,pendingStops=0,lastId=0,records=[],lastEvent="",polling=false;
+let service=false,legacy=false,sim=false,confirming=null,report="",seen=[],submitted="",scanning=false;
+let selectedMode=null,lastF=-Infinity,m0Expiry=Infinity;
+function clearMode(){selectedMode=null;m0Expiry=Infinity}
+function canEvent(){return selectedMode!==null&&now()-lastF>=100}
+function noteCommand(ch){
+  if(/^[0-3]$/.test(ch)){selectedMode=ch;m0Expiry=Infinity}
+  if(ch==="D")clearMode();
+  if(ch==="F"){
+    lastF=now();
+    if(selectedMode==="0")m0Expiry=lastF+11200;
+    if(selectedMode==="3")log("M3 固定中点，靶机不响应 F","WARN");
+  }
+}
+let targetReady=false,writing=false,lastPing=0,activePort="",stopPending=false;
+const rack=()=>d?.id==="A", target=()=>d?.id==="B";
+const isEstop=cmd=>cmd?.button==="halt"||cmd?.key==="estop";
+const now=()=>performance.now();
+const clock=()=>new Date().toTimeString().slice(0,8);
+function log(msg,level="INFO"){
+  const line=document.createElement("div"), t=document.createElement("time"), b=document.createElement("b");
+  t.textContent=clock(); b.className=level; b.textContent="  ["+level+"]  ";
+  line.append(t,b,String(msg)); $("logs").append(line);
+  if($("logs").childElementCount>400) $("logs").firstChild.remove();
+  if($("follow").checked) $("logs").scrollTop=$("logs").scrollHeight;
+}
+
+// HTTP adapter. Only local, same-origin requests. Never retry a command.
+async function api(path,body,keepalive=false){
+  if(location.protocol!=="http:" || location.hostname!=="127.0.0.1") throw Error("请从本机 127.0.0.1 打开");
+  const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),800);
+  try{
+    const res=await fetch(path,{keepalive,mode:"same-origin",redirect:"error",cache:"no-store",signal:ctrl.signal,
+      ...(body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})});
+    const out=res.status===204?{}:await res.json();
+    if(!res.ok || out.ok===false || out.error) throw Error(out.error||"HTTP "+res.status);
+    return out;
+  }finally{clearTimeout(timer)}
+}
+
+const fresh=()=>s!==null&&now()-stamp<650&&!document.hidden;
+const age=()=>Number.isFinite(s?.board?.age_s)&&s.board.age_s>=0?s.board.age_s+(now()-stamp)/1000:Infinity;
+const live=()=>fresh()&&s.connected===true&&age()<1.5;
+const matches=()=>owner&&s?.port===activePort&&activePort===$("port").value;
+function normalize(raw){
+  if(typeof raw.connected!=="boolean")throw Error("后端缺少 connected");
+  if(!rack()){
+    if(raw.connected&&raw.profile!==d.id)throw Error("设备身份不匹配");
+    return raw;
+  }
+  if(!legacy)return raw;
+  if(raw.mock!==true||raw.connected&&raw.profile!=="A")throw Error("不支持的模拟服务");
+  const halted=!!raw.fault, stage=raw.stage===8?0:raw.stage;
+  return {...raw,board:raw.connected?{age_s:0,online:raw.online,armed:raw.online&&!halted,manual_mode:false,
+    auto_state:stage,estop:halted,auto_fault:0,rx_ok:raw.rx_ok,rx_bad:raw.rx_bad,uptime_s:raw.uptime}:null,
+    host:{switch_right:stage?1:2,estop:halted,firing:stage===7,last_action:raw.fault}};
+}
+function fillPorts(){
+  const list=ports.filter(x=>x.profile===d.id);
+  const bluetooth=(rack()||target())&&bluetoothPage();
+  $("port").replaceChildren(new Option(list.length?"请选择串口":"无匹配端口",""),
+    ...list.map(x=>new Option(x.port+(x.kind?" · "+x.kind:""),x.port)));
+  if(bluetooth){
+    if(!list.length)$("port").replaceChildren();
+    $("port").add(new Option(bindings[d.id]?d.name+" · "+portLabel(bindings[d.id]):"电脑蓝牙 · SPP","@serial"),0);
+    $("port").value=rack()&&list.length?list[0].port:"@serial";
+  }
+}
+async function scan(){
+  if(scanning||owner)return;
+  if(!localPage()){fillPorts();render();return}
+  scanning=true;render();
+  try{
+    const r=await api("/api/ports");
+    ports=r.ports.map(x=>x.path?{port:x.path,kind:x.kind,profile:"A"}:x).filter(x=>x.profile&&x.port);
+    legacy=!r.ports.some(x=>x.path)&&r.ports.some(x=>x.port&&x.profile==="A");
+    service=true;log("串口列表已更新，请明确选择目标");
+  }catch(e){ports=[];service=false;log(e.message,"ERROR")}
+  finally{scanning=false;fillPorts();render()}
+}
+function switchPanel(){
+  clearMode();$("identity").textContent="";
+  if(!linked()||$("profile").value!=="B")view=$("profile").value;
+  epoch++;s=null;stamp=-Infinity;confirming=null;report=lastEvent=submitted=activePort="";
+  sim=blocked=paused=targetReady=stopPending=false;seen=[];
+  d=devices.find(x=>x.id===$("profile").value);
+  $("format").value="byte";
+  $("tag").textContent=d.id; $("title").textContent=d.name;
+  for(const p of ["stages","sensor","terminal"]) $(p).hidden=d.panel!==p;
+  $("stream").hidden=d.panel==="stages";
+  $("auxReset").hidden=d.panel==="stages";
+  document.querySelector(".gates").hidden=d.panel!=="stages";
+  $("commands").replaceChildren();
+  $("auxReset").hidden=true;
+  $("stop").textContent=rack()?"◉　镖架急停　Space":target()?"◉　基地靶禁能　D":"◉　终端断开";
+  $("metrics").replaceChildren();
+  renderRackCommands();
+  if(target())for(const cmd of d.commands||[]){
+    const btn=document.createElement("button");
+    btn.textContent=(/^\d$/.test(cmd.key)?"M":"")+cmd.key+"　"+(cmd.key==="E"?"使能 / 标定":cmd.label);btn.title="HEX "+cmd.hex; btn.onclick=()=>targetCommand(cmd);
+    $("commands").append(btn);
+  }
+  $("data").value=""; lastId=0; records=[]; display(); fillPorts(); render(); log("切换至 "+d.name);
+}
+function estopCommand(){return (d?.commands||[]).find(isEstop)||{key:"estop",api:"/api/key"}}
+function rackCommand(cmd){
+  if(!cmd)return;
+  if(isEstop(cmd))return stop();
+  key(cmd.key,cmd.api);
+}
+function renderRackCommands(){
+  if(!rack())return;
+  for(const cmd of d.commands||[]){
+    const btn=cmd.button&&$(cmd.button);
+    if(!btn)continue;
+    btn.replaceChildren(cmd.label+" ");
+    const kbd=document.createElement("kbd");
+    kbd.textContent=cmd.shortcut||cmd.key;
+    btn.append(kbd);
+    btn.title="POST "+(cmd.api||"/api/key")+" "+JSON.stringify({key:cmd.key});
+    btn.onclick=()=>rackCommand(cmd);
+  }
+}
+function display(){
+  const hex=$("rx").value==="HEX";
+  $("frames").textContent=records.map(r=>r.time+"  "+r.dir+"  "+(hex?r.hex:r.hex.split(" ").map(h=>{
+    const n=parseInt(h,16);return n>=32&&n<127?String.fromCharCode(n):"\\x"+h;
+  }).join(""))).join("\n");
+  $("frames").scrollTop=$("frames").scrollHeight;
+}
+function record(dir,hex){
+  records.push({dir,hex,time:clock()}); if(records.length>300) records.shift(); display();
+}
+
+function reason(){
+  if(direct()){
+    if(!serialAvailable())return "浏览器未提供 Web Serial。请使用最新版桌面 Chrome 或 Edge，允许串口访问。";
+    if(!bindings[d.id])return "请先识别"+d.name+"，确认连接灯后绑定";
+    if(rack())return "蓝牙直连仅读取状态。控制和急停仍需镖架本机服务。";
+    return !owner?"已绑定基地靶，请核对固件格式后连接":paused||blocked||!writer?"直连已锁定，请断开检查":"";
+  }
+  if(!localPage())return "请通过本机 127.0.0.1 服务打开此面板。";
+  if(!service)return "本地服务不可达";
+  if(!owner)return !ports.some(x=>x.profile===d.id)?"当前服务未提供此设备接口":"请选择端口并连接";
+  if(!fresh())return "主机状态未知或过期";
+  if(!matches()||s.connected!==true)return "连接或端口不匹配";
+  if(s.error)return s.error;
+  if(paused||blocked||stopPending)return "指令已锁定，需核对状态";
+  if(!rack())return s.profile===d.id&&s.online===true&&s.can_send===true?"":"后端未授权发送";
+  const b=s.board,h=s.host;
+  if(!live())return "板端无回报或帧龄过期";
+  if(h?.estop!==false||b.estop!==false)return "急停锁定或状态未知";
+  if(b.auto_state===8||b.auto_fault!==0)return "板端故障或故障未知，请排查";
+  if(b.manual_mode!==false)return b.manual_mode?"手动模式":"控制模式未知";
+  if(b.online!==true||b.armed!==true)return "离线或接收联锁未就绪";
+  if(h.firing!==false)return "释放请求中或状态未知";
+  if(![0,6].includes(b.auto_state))return "当前阶段不接受动作";
+  if(b.auto_state===0?(s.can_load!==true||h.switch_right!==2):(s.can_fire!==true||h.switch_right!==1))return "后端许可或主机档位不满足";
+  return "";
+}
+function allowed(k){
+  if(!d||busy||pendingStops||scanning||document.hidden)return false;
+  if(k==="connect")return !game&&!owner&&(direct()?serialAvailable()&&!!bindings[d.id]:service)&&!!$("port").value&&(direct()||ports.some(x=>x.port===$("port").value&&x.profile===d.id));
+  if(k==="disconnect")return owner;
+  if(!fresh()||!matches()||s.connected!==true||paused)return false;
+  if(k==="0")return !direct()&&rack()&&live()&&typeof s.host?.estop==="boolean"&&typeof s.board.estop==="boolean"&&!stopPending;
+  if(reason())return false;
+  if(k==="send")return !rack()&&(!target()||targetReady);
+  return rack()&&submitted!==k&&((k==="1"&&s.board.auto_state===0)||(k==="2"&&s.board.auto_state===6));
+}
+function pendingType(k){
+  return k==="0"?(s?.host?.estop||s?.board?.estop||blocked?"解除急停":"取消"):k==="1"?"准备":"人工释放";
+}
+function checkConfirm(){
+  if(confirming&&(now()-confirming.time>=4000||!allowed(confirming.k)||pendingType(confirming.k)!==confirming.type))confirming=null;
+}
+function key(k,api="/api/key"){
+  checkConfirm();
+  if(!allowed(k))return;
+  const type=pendingType(k);
+  if(type!=="取消"){
+    if(confirming?.k!==k){confirming={time:now(),k,type};render();return}
+    if(now()-confirming.time<500)return;
+  }
+  confirming=null;submitted=k;
+  perform(String(api).replace(/^\/api\//,""),{key:k},type,r=>{if(k==="0"){blocked=false;report="已请求复位，等待板端回报"}});
+}
+function render(){
+  if(!d)return;
+  checkConfirm();
+  const v=fresh()?s:null,b=live()?v.board:null,h=v?.host,l=v?.link;
+  const lock=owner||busy||pendingStops>0||scanning||!!game;
+  renderMatch();
+  for(const id of ["profile","port","refresh"])$(id).disabled=lock;
+  $("connect").textContent=owner?"断开连接":direct()?busy?"正在连接…":"连接电脑蓝牙":"连接设备";
+  const needBinding=direct()&&!bindings[d.id]&&!owner;
+  $("bindTip").textContent="先在电脑上配对，建议只给"+d.name+"上电。选择同名设备后核对连接灯，再确认绑定。";
+  $("currentBinding").textContent=bindings[d.id]?d.name+" · "+portLabel(bindings[d.id]):d.name+" · 未绑定";
+  $("quickBind").hidden=!needBinding;
+  $("quickBind").disabled=lock||!serialAvailable();
+  $("connect").hidden=needBinding;
+  $("bindTip").hidden=!!bindings[d.id];
+  $("quickBind").textContent=identifying?"识别中…":"识别"+d.name;
+  $("refresh").hidden=!localPage();
+  $("btGuide").hidden=!!game||owner||!direct();
+  for(const role of ["A","B"]){
+    $("bind"+role).disabled=lock||!serialAvailable()||!!bindings[role];
+    $("binding"+role).textContent=(role==="A"?"镖架":"基地靶")+" · "+(bindings[role]?portLabel(bindings[role]):"未绑定");
+  }
+  $("forget").disabled=lock||(!bindings.A&&!bindings.B);
+  $("verify").hidden=!probe?.ready;
+  $("connect").disabled=!allowed(owner?"disconnect":"connect");
+  $("mode").textContent=direct()?rack()?"蓝牙 · 只读":"电脑蓝牙":!localPage()?"需要本机服务":rack()&&owner?(sim?"模拟会话":"实机会话"):sim?"模拟会话":legacy?"本地调试":"本地服务";
+  $("link").textContent=owner?(v?.connected?"串口已开":"状态未知"):"未连接";
+  $("heartbeat").textContent=rack()?"帧龄 "+(fresh()&&Number.isFinite(age())?Math.round(age()*1000)+" ms":"—"):"心跳 "+(owner&&!paused&&!blocked&&(!target()||targetReady&&lastPing>0&&now()-lastPing<650)?"运行中":"—");
+  $("lost").textContent=v?.rx_lost!=null?"丢包 "+v.rx_lost:"";
+  $("loss").textContent="";
+  $("status").textContent=rack()&&direct()&&!b?"蓝牙只读":rack()?enums[b?.auto_state]??"—":target()?"无设备回执":v?.online?"在线":"—";
+  $("phase").textContent=rackSummary(b);
+  [...$("steps").children].forEach((el,i)=>el.className="step"+(!b?"":i===b.auto_state?" active":i<b.auto_state&&b.auto_state<8?" done":""));
+  for(const cmd of rack()?d.commands||[]:[])if(cmd.button&&!isEstop(cmd))$(cmd.button).disabled=!allowed(cmd.key);
+  $("send").disabled=!allowed("send");
+  if(!game&&now()>=m0Expiry){clearMode();log("M0 换点与检测时间已到（估算），请核实位置后重新选模式")}
+  $("modeHint").textContent=selectedMode===null?"先选模式，再发送单次事件 F。":"已请求 M"+selectedMode+(selectedMode==="3"?" · 固定中点，不响应 F":" · 请现场核实运动状态");
+  [...$("commands").children].forEach((btn,i)=>{
+    const k=d.commands[i].key;
+    btn.disabled=!!game||!allowed("send")||writing||(k==="F"&&!canEvent());
+    if(/^[0-3]$/.test(k))btn.setAttribute("aria-pressed",String(selectedMode===k));
+  });
+  $("commands").hidden=!!game;
+  $("protocol").hidden=!(direct()||target()&&sim&&legacy);$("format").disabled=lock&&!(target()&&sim&&legacy);
+  $("reading").textContent=(target()&&sim&&legacy?"仅预览 · ":"")+targetNotice();
+  $("confirm").textContent=confirming?"再次按 "+confirming.k+" 确认"+confirming.type+"，间隔 0.5～4 秒。Esc 放弃。":rack()?"准备、人工释放、解除急停需二次确认。进度仅表示软件阶段。":"";
+  $("confirm").className=confirming?"warn":"";
+  const code=b?.auto_fault,why=reason();
+  $("fault").textContent=(rack()?"故障 "+(code==null?"—":code+" · "+(faults[code]??"未知故障"))+"\n":"")+(why||"当前操作仍需遵守设备联锁");
+  $("fault").className=owner&&why?"warn":"";
+  $("flags").replaceChildren();
+  const flags=direct()?{"Web Serial":!!navigator.serial,"串口已开":v?.connected}:{"本地服务":service,"串口已开":v?.connected};
+  if(rack())Object.assign(flags,{"遥测新鲜":v?.connected&&v.board?live():null,"控制在线":b?.online,"接收联锁":b?.armed,"手动模式":b?.manual_mode,"主机急停":h?.estop,"板端急停":b?.estop});
+  for(const [name,val] of Object.entries(flags)){
+    const el=document.createElement("span"),known=typeof val==="boolean";
+    el.textContent=name+"  "+(known?val?"是":"否":"—");
+    el.className=!known?"":val!==/急停|手动/.test(name)?"ok":"warn";$("flags").append(el);
+  }
+  $("report").textContent=[report,rack()&&owner?(h?.estop?"主机已锁定 · ":"")+(b?.estop?"板端已回报急停，实际输出待核实":"板端急停未确认"):"",h?.last_action].filter(Boolean).join(" / ");
+  for(const k of ["1","2"])$("g"+k).textContent=allowed(k)?"允许":"关闭";
+  const data=rack()?{"在线 online":b?.online,"联锁 armed":b?.armed,rx_ok:b?.rx_ok,rx_bad:b?.rx_bad,"运行时间 s":b?.uptime_s,"主机发送":l?.tx,"状态接收":l?.rx_status,"短写":l?.tx_short,"杂字节":l?.garbage,"频率 Hz":l?.rate_hz,"板端周期":b?.completed_cycles,"观察完成":h?.shots}:
+    {online:v?.online,armed:v?.armed,rx_ok:v?.rx_ok,rx_bad:v?.rx_bad,uptime:v?.uptime};
+  $("metrics").replaceChildren(...Object.entries(data).map(([k,val])=>{
+    const el=document.createElement("div"),num=document.createElement("b");num.textContent=val??"—";el.append(k,num);return el;
+  }));
+}
+function ingest(next){
+  if(!next.connected){
+    owner=false;confirming=null;log("串口已断开 "+(next.error||next.fault||""),"WARN");return;
+  }
+  if(!matches())throw Error("端口不匹配");
+  const stage=next.board?.auto_state;
+  if(submitted==="1"&&stage!==0||submitted==="2"&&stage!==6)submitted="";
+  if(next.host?.estop===true||next.board?.estop===true)stopPending=false;
+  const msg=[next.online===false?"离线":"串口已开",phases[stage],next.fault,next.error].filter(Boolean).join(" ");
+  if(msg!==lastEvent){log(msg,next.error||next.fault?"WARN":"INFO");lastEvent=msg}
+  const lines=(next.log||[]).map(x=>JSON.stringify(x));
+  for(const line of lines)if(!seen.includes(line)){
+    const x=JSON.parse(line);log(x.t+" "+x.msg,String(x.level||"info").toUpperCase());
+  }
+  seen=lines;
+  if(!rack())for(const f of next.frames||[])if(f.id>lastId){record("RX",f.hex);lastId=f.id}
+}
+async function poll(){
+  if(direct()){if(owner){serialSnapshot();render()}return}
+  if(!owner||document.hidden||polling||pendingStops||(paused&&!(legacy&&rack()&&s?.mock&&!blocked))||busy)return;
+  polling=true;const token=epoch,start=now();
+  try{
+    const raw=await api("/api/state");
+    if(token!==epoch)return;
+    if(now()-start>=650)throw Error("状态响应过期");
+    s=normalize(raw);stamp=start;service=true;
+    if(legacy)sim=raw.mock===true;
+    ingest(s);
+  }catch(e){
+    if(token===epoch){service=false;s=null;blocked=true;confirming=null;log(e.message,"ERROR");suspend()}
+  }finally{polling=false;render()}
+}
+async function perform(path,body,label,done){
+  if(busy||pendingStops)return;
+  busy=true;const token=++epoch;confirming=null;render();
+  try{
+    const out=await api("/api/"+path,body);
+    if(token!==epoch)return;
+    if(out.ok!==true)throw Error("无主机确认");
+    done?.(out);log(label+" · "+(out.msg||"主机已处理，执行未确认"));
+  }catch(e){blocked=true;log(label+" · "+e.message,"ERROR")}
+  finally{busy=false;s=null;render();poll()}
+}
+async function stop(){
+  finishMatch("联动停止");
+  if(identifying){++epoch;finishProbe(false);if(!rack())return}
+  confirming=null;blocked=true;submitted="";pendingStops++;epoch++;
+  report=rack()?"急停请求中，板端未确认":target()?"禁能请求中":"请求断开";render();
+  try{
+    if(rack()){
+      stopPending=owner;
+      const cmd=estopCommand();
+      const r=await api(cmd.api||"/api/key",{key:cmd.key},true);
+      report=(r.msg||"主机已处理急停请求")+(owner?"":" · 板端未确认");
+    }else if(target()){
+      await disableTarget();report=sim?"模拟禁能 · 仅预览":"已提交禁能，设备未确认";
+    }else if(owner){await api("/api/disconnect",{},true);owner=false;report="终端已断开"}
+    else report="终端未连接";
+    log(report,"WARN");
+  }catch(e){report="请求未确认，请检查现场 · "+e.message;log(report,"ERROR")}
+  finally{pendingStops--;if(!direct())s=null;render();poll()}
+}
+function send(input){
+  if(d.panel!=="terminal"||!allowed("send"))return;
+  let hex=input;
+  if(hex===undefined){
+    const text=$("data").value;
+    if($("tx").value==="ASCII"){
+      if(/[^\x00-\x7F]/.test(text))return log("仅支持 ASCII","WARN");
+      hex=Array.from(text,c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join(" ");
+    }else hex=text;
+  }
+  hex=hex.replace(/\s/g,"").toUpperCase();
+  if(!/^(?:[0-9A-F]{2}){1,512}$/.test(hex))return log("请输入 1 至 512 字节，HEX 需成对","WARN");
+  hex=hex.match(/../g).join(" ");
+  perform("send",{profile:d.id,hex},"已发送 "+hex.split(" ").length+" 字节",()=>record("TX",hex));
+}
+
+
+const direct=()=>(target()||rack())&&$("port").value==="@serial";
+// SerialPort references are scoped to this document. Never use the name or list position as an identity.
+const bindings={A:null,B:null},portLabels=new WeakMap();
+let probe=null,portNumber=0,identifying=false;
+function portLabel(port){
+  if(!portLabels.has(port))portLabels.set(port,"SPP "+String(++portNumber).padStart(2,"0"));
+  return portLabels.get(port);
+}
+const serialOptions={baudRate:9600,bufferSize:1024,dataBits:8,stopBits:1,parity:"none",flowControl:"none"};
+
+// Passive SPP monitoring. Only accept complete STATUS frames with a valid CRC.
+let latestBoard=null,boardAt=-Infinity,monitor=null;
+function statusDecoder(onStatus){
+  let tail=[];
+  return bytes=>{
+    const buf=tail.concat(Array.from(bytes));
+    let i=0;
+    while(i+16<=buf.length){
+      if(buf[i]!==0x55||buf[i+1]!==0xaa||buf[i+2]!==0x81){i++;continue}
+      let crc=0xffff;
+      for(let j=i;j<i+14;j++){
+        crc^=buf[j]<<8;
+        for(let bit=0;bit<8;bit++)crc=((crc<<1)^((crc&0x8000)?0x1021:0))&65535;
+      }
+      if(crc!==(buf[i+14]|buf[i+15]<<8)){i++;continue}
+      const f=buf[i+4];
+      onStatus({online:!!(f&1),armed:!!(f&2),estop:!!(f&4),manual_mode:!!(f&8),
+        auto_state:buf[i+5]>>4,rx_ok:buf[i+6]|buf[i+7]<<8,rx_bad:buf[i+8],
+        auto_fault:buf[i+9]&15,completed_cycles:buf[i+9]>>4,
+        uptime_s:(buf[i+12]|buf[i+13]<<8)/100});
+      i+=16;
+    }
+    tail=buf.slice(i);
+  };
+}
+function listenStatus(port,onStatus,onLost){
+  if(!port.readable)return null;
+  const reader=port.readable.getReader(),decode=statusDecoder(onStatus);
+  let active=true;
+  const task=(async()=>{
+    try{
+      while(active){
+        const {value,done}=await reader.read();
+        if(!active||done)break;
+        if(value)decode(value);
+      }
+    }catch(e){if(active)log("串口读取异常 "+e.message,"ERROR")}
+    finally{reader.releaseLock();if(active)onLost()}
+  })();
+  return async()=>{active=false;try{await reader.cancel()}catch{}await task};
+}
+async function identify(role){
+  if(owner||busy||scanning||pendingStops||!serialAvailable()||bindings[role]||document.hidden)return;
+  const name=role==="B"?"基地靶":"镖架",token=++epoch;
+  busy=identifying=true;render();
+  $("identity").textContent="请选择要识别的"+name+"串口…";
+  try{
+    const uuid="00001101-0000-1000-8000-00805f9b34fb";
+    const port=await navigator.serial.requestPort({filters:[{bluetoothServiceClassId:uuid}],allowedBluetoothServiceClassIds:[uuid]});
+    if(token!==epoch||document.hidden)throw Error("识别已取消");
+    const other=role==="B"?"A":"B";
+    if(bindings[other]===port)throw Error(portLabel(port)+" 已属于"+(other==="A"?"镖架":"基地靶")+"，不能重复绑定。");
+    $("identity").textContent=portLabel(port)+" 正在连接，仅用于识别…";
+    await port.open(serialOptions);
+    const current=probe={role,name,port,ready:true,token};
+    current.cancel=listenStatus(port,()=>{
+      if(probe!==current||!current.ready)return;
+      current.rackSignal=true;
+      $("identity").textContent=portLabel(port)+" 收到有效镖架状态帧。"+(role==="B"?"已阻止绑定为基地靶，请取消并重新选择。":"请核实模块指示灯。");
+      $("acceptPort").disabled=role==="B";
+    },()=>{if(probe===current&&current.ready)finishProbe(false)});
+    $("acceptPort").disabled=false;
+    if(token!==epoch||document.hidden)return finishProbe(false);
+    $("identity").textContent=portLabel(port)+" 已连接，未发送数据。请现场确认连接状态发生变化的模块确实是"+name+"。";
+    $("acceptPort").textContent="确认这是"+name;
+    render();
+  }catch(e){
+    if(probe?.token===token)await finishProbe(false);
+    busy=identifying=false;$("identity").textContent=e.name==="NotFoundError"?"已取消选择":e.message;
+    log($("identity").textContent,"WARN");render();
+  }
+}
+async function finishProbe(accept){
+  const p=probe;
+  if(!p?.ready)return;
+  p.ready=false;render();
+  try{
+    await p.cancel?.();await p.port.close();
+    if(accept&&!(p.role==="B"&&p.rackSignal)&&p.token===epoch&&!document.hidden){
+      bindings[p.role]=p.port;
+      $("identity").textContent=p.name+" 已绑定 "+portLabel(p.port)+"，识别连接已关闭。";
+    }else $("identity").textContent="识别已取消，未绑定。";
+    log($("identity").textContent);
+  }catch(e){$("identity").textContent="识别连接关闭异常，未绑定。请检查串口。";log(e.message,"ERROR")}
+  finally{probe=null;busy=identifying=false;fillPorts();render()}
+}
+$("quickBind").onclick=()=>identify(d.id);
+$("bindB").onclick=()=>identify("B");
+$("bindA").onclick=()=>identify("A");
+$("acceptPort").onclick=()=>finishProbe(true);
+$("cancelPort").onclick=()=>finishProbe(false);
+$("forget").onclick=()=>{
+  if(owner||busy||pendingStops)return;
+  bindings.A=bindings.B=null;
+  $("identity").textContent="已清除本页绑定，系统配对保持不变。";
+  fillPorts();render();
+};
+function bluetoothPage(){return localPage()||(location.protocol==="file:"&&!location.hostname)}
+function serialAvailable(){return bluetoothPage()&&typeof navigator.serial?.requestPort==="function"}
+let serialPort=null,writer=null,framed=false;
+function targetBytes(ch,full){
+  if(!/^[0123EDFP]$/.test(ch))throw Error("未知基地靶命令");
+  const n=ch.charCodeAt(0);
+  return Uint8Array.from(full?[0xA5,0x5A,6,n,(0xA5+0x5A+6+n)&255,13]:[n]);
+}
+function serialSnapshot(){
+  if(!owner||paused)return;
+  if(rack()){
+    s={connected:true,profile:"A",port:"@serial",board:latestBoard?{...latestBoard,age_s:(now()-boardAt)/1000}:null};
+    stamp=now();return;
+  }
+  if(!writer)return;
+  // 仅报告本地写入通道，基地靶协议无在线和联锁回读。
+  s={connected:true,profile:"B",port:"@serial",can_send:true};
+  stamp=now();
+}
+async function closeSerial(){
+  finishMatch("蓝牙连接关闭");
+  generation++;owner=false;targetReady=false;s=null;
+  const port=serialPort,w=writer,cancel=monitor;
+  monitor=null;latestBoard=null;clearMode();
+  serialPort=writer=null;
+  try{await cancel?.();w?.releaseLock();await port?.close()}catch(e){log("串口关闭异常 "+e.message,"WARN")}
+  framed=false;render();
+}
+async function openSerial(){
+  if(!direct()||!serialAvailable())return log("请使用本机 Chrome 或 Edge","WARN");
+  framed=$("format").value==="frame";
+  const token=++epoch;
+  busy=true;lastPing=0;render();
+  try{
+    const selected=bindings[d.id];
+    if(!selected||selected===bindings[rack()?"B":"A"])throw Error("请重新识别"+d.name);
+    if(navigator.serial.getPorts&&!(await navigator.serial.getPorts()).includes(selected)){
+      bindings[d.id]=null;fillPorts();throw Error("授权已失效，请重新识别"+d.name);
+    }
+    if(document.hidden||token!==epoch)throw Error("连接已取消");
+    if(target()&&!window.confirm("连接已绑定基地靶 "+portLabel(selected)+"。请核对固件支持"+(framed?"六字节帧。旧固件可能误执行帧中字节！":"单字节命令。")+"连接后将先发送禁能 D。"))return;
+    serialPort=selected;
+    await serialPort.open(serialOptions);
+    if(document.hidden||token!==epoch)throw Error("连接已取消");
+    if(target())writer=serialPort.writable.getWriter();
+    if(rack()){
+      monitor=listenStatus(selected,board=>{
+        if(serialPort===selected){latestBoard=board;boardAt=now()}
+      },()=>{if(serialPort===selected)closeSerial()});
+    }
+    owner=true;paused=blocked=targetReady=sim=false;records=[];display();serialSnapshot();
+    serialPort.addEventListener("disconnect",e=>{
+      if(serialPort===e.target){log(d.name+"串口断开，实际状态未知","ERROR");closeSerial()}
+    });
+    if(rack()){log("镖架蓝牙只读连接，等待板端状态");return}
+    await disableTarget();
+    log("靶机串口已打开，未自动使能");
+  }catch(e){
+    report=({NotFoundError:"未选择蓝牙串口。请在系统中先配对 SPP 设备。",SecurityError:"浏览器禁止串口访问，请检查站点串口权限。",NetworkError:"打开蓝牙串口失败，请确认设备已上电且未被其他串口软件占用。"})[e.name]||e.message;
+    log(report,"ERROR");await closeSerial()
+  }
+  finally{busy=false;render()}
+}
+const targetNotice=()=>(((direct()||sim&&legacy)&&$("format").value==="frame")?"六字节 SUM8":"单字节")+" · 9600 8N1 · P 每 200 ms · 先禁能 D，再手动使能"+(!navigator.serial?"。直连需要支持 Web Serial 的 Chrome / Edge。":"");
+let chain=Promise.resolve(),generation=0,initializing=false;
+function writeTarget(ch){
+  const cmd=d.commands.find(x=>x.key===ch);
+  const g=generation;
+  if(!cmd||!"0123EDFP".includes(ch)||ch.length!==1)return Promise.reject(Error("命令无效"));
+  const task=chain.then(async()=>{
+    if(g!==generation||!owner||!target())throw Error("会话已更换");
+    if(ch==="F"&&!canEvent())throw Error("请先选择模式，F 事件间隔至少 100 ms");
+    if(ch!=="D"&&(!allowed("send")||document.hidden))throw Error("当前状态未授权");
+    const bytes=targetBytes(ch,direct()?framed:sim&&legacy&&$("format").value==="frame");
+    const hex=Array.from(bytes,n=>n.toString(16).toUpperCase().padStart(2,"0")).join(" ");
+    if(sim&&legacy){
+      noteCommand(ch);
+      if(ch!=="P"){record("模拟 TX",hex);log("模拟 "+ch+" · "+hex+"，仅预览")}
+      return;
+    }
+    if(direct()){
+      if(!writer)throw Error("串口未打开");
+      await writer.write(bytes);
+    }else{
+      const r=await api("/api/send",{profile:"B",hex},ch==="D");
+      if(r.ok!==true)throw Error("无主机确认");
+    }
+    if(g!==generation)return;
+    noteCommand(ch);
+    if(ch!=="P"){record("TX",hex);log(ch+" 已提交，靶机无回执")}
+  });
+  chain=task.catch(()=>{});
+  return task;
+}
+async function disableTarget(){
+  if(!target()||!owner||!matches())throw Error("未建立靶机会话");
+  generation++;targetReady=false;clearMode();
+  await writeTarget("D");
+  targetReady=true;blocked=false;
+}
+async function targetCommand(cmd){
+  if(game)return;
+  if(cmd.key==="D")return stop();
+  if(!allowed("send")||writing||(cmd.key==="F"&&!canEvent()))return;
+  writing=true;
+  try{await writeTarget(cmd.key)}
+  catch(e){blocked=true;log(e.message,"ERROR")}
+  finally{writing=false;render()}
+}
+setInterval(async()=>{
+  if(!target()||!owner||!fresh()||paused||document.hidden||!matches()||busy||pendingStops||blocked||writing||initializing)return;
+  if((!direct()&&s.online!==true)||s.can_send!==true||s.profile!=="B")return;
+  initializing=true;
+  try{
+    if(!targetReady)await disableTarget();
+    else if(now()-lastPing>=190){lastPing=now();await writeTarget("P")}
+  }catch(e){blocked=true;log("靶机发送失败 "+e.message,"ERROR")}
+  finally{initializing=false}
+},25);
+async function disconnect(){
+  finishMatch("主动断开");
+  if(!owner)return;
+  confirming=null;paused=true;
+  if(rack()&&direct())return closeSerial();
+  if(target()){
+    try{await disableTarget()}catch(e){log("禁能未确认 "+e.message,"ERROR")}
+    if(direct())return closeSerial();
+    
+  }
+  await perform("disconnect",{},"断开会话",()=>{owner=false;report="已断开，实际状态待核实";sim=false});
+}
+function suspend(){
+  if(game){finishMatch("页面离开，联动中止");render()}
+  if(identifying){++epoch;finishProbe(false);return}
+  confirming=null;stamp=-Infinity;
+  if(!owner&&!busy)return;
+  ++epoch;blocked=paused=true;
+  if(rack()&&direct()){if(owner)closeSerial();return}
+  if(rack()){
+    const cmd=estopCommand();
+    api(cmd.api||"/api/key",{key:cmd.key},true).then(()=>log("离页急停请求已提交，板端未确认","WARN")).catch(()=>log("离页急停未确认","ERROR"));
+  }else if(target())disableTarget().catch(()=>log("禁能未确认","ERROR"));
+  report="会话已暂停，请断开后重新核对";render();
+}
+$("stop").onclick=$("halt").onclick=stop;
+document.addEventListener("keydown",e=>{
+  if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==="Escape"){confirming=null;render();return}
+  if(e.code==="Space"&&e.target!==$("data")){
+    e.preventDefault();if(!e.repeat)stop();return;
+  }
+  if(target()&&["d","x"].includes(e.key.toLowerCase())&&!e.repeat){stop();return}
+  if(e.repeat||e.target.matches("input,select,textarea,[contenteditable]"))return;
+  if(target()&&!linked()&&/^[0123fF]$/.test(e.key)){
+    const cmd=d.commands.find(item=>item.key===e.key.toUpperCase());
+    if(cmd)targetCommand(cmd);
+    return;
+  }
+  if(!rack())return;
+  const cmd=(d.commands||[]).find(item=>item.shortcut&&item.shortcut===e.key);
+  if(cmd)rackCommand(cmd);
+});
+$("connect").onclick=async()=>{
+  if(allowed("disconnect"))return disconnect();
+  if(!allowed("connect"))return;
+  activePort=$("port").value;report=submitted="";seen=[];stopPending=false;
+  
+  if(direct())return openSerial();
+  const choice=ports.find(x=>x.port===activePort&&x.profile===d.id);
+  if(!choice)return;
+  const body={port:activePort};
+  if(!rack()||legacy)body.profile=d.id;
+  await perform("connect",body,"连接",()=>{
+    owner=true;sim=choice.kind==="模拟 C 板";paused=blocked=targetReady=false;lastId=0;records=[];display();
+  });
+};
+$("profile").onchange=switchPanel;$("refresh").onclick=scan;$("port").onchange=()=>{$("format").value="byte";render()};$("format").onchange=render;
+$("send").onclick=()=>send();$("rx").onchange=display;
+$("clearRx").onclick=()=>{records=[];display()};$("clear").onclick=()=>$("logs").replaceChildren();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)suspend();else render()});
+window.addEventListener("pagehide",()=>{if(!paused)suspend()});
+function localPage(){return location.protocol==="http:"&&location.hostname==="127.0.0.1"}
+function rackSummary(board){
+  if(!board)return "等待板端状态";
+  const n=board.auto_state;
+  if(board.estop===true)return "板端急停";
+  if(n===8||board.auto_fault>0)return "故障停机";
+  if(board.manual_mode===true)return "手动模式";
+  if(board.manual_mode!==false)return "控制模式未知";
+  const action=n>=1&&n<=5?"装填中":n===6?"装填完成，等待发射":n===7?"发射阶段":n===0?"待机":"阶段未知";
+  return "自动模式 · "+action;
+}
+
+// Only manually observed events are recorded. No commands go to the rack here.
+let game=null,view="B";
+const linked=()=>view==="L";
+const eventIds=["swap","launched","hit","miss","resumeMotion","home"];
+function chooseView(next){
+  if(busy||scanning||writing||pendingStops||game)return;
+  const profile=next==="L"?"B":next;
+  if(owner&&profile!==d.id)return;
+  view=next;
+  $("roundNote").textContent="";
+  if(d.id!==profile){
+    $("profile").value=profile;
+    switchPanel();
+  }else render();
+}
+function matchView(g,t){
+  const moving=["1","2"].includes(g.goal);
+  const base=g.goal!=="out";
+  const switched=!base&&g.outHit&&g.shots<4&&!g.pending;
+  const judging=!g.returned&&g.pending>0;
+  const waiting=moving&&Number.isFinite(g.resumeAt);
+  const valid={
+    swap:switched&&$("goal").value!=="out",
+    launched:!g.returned&&g.shots<4&&t>=g.lastShot+.25,
+    hit:judging&&t>=g.blind&&t>=g.earliest,
+    miss:judging,
+    resumeMotion:!g.returned&&waiting&&t>=g.resumeAt,
+    home:!g.returned&&["0","1","2"].includes(g.goal)
+  };
+  return {valid,moving,base,switched,waiting};
+}
+function setGoal(g,goal,t){
+  g.goal=goal;
+  g.station=["1","2"].includes(goal)?"已请求往返":"等待发出";
+  g.earliest=t;g.resumeAt=Infinity;
+  return goal==="out"?null:goal;
+}
+function applyEvent(g,id,t){
+  const v=matchView(g,t);
+  if(!v.valid[id])return false;
+  let cmd=null;
+  switch(id){
+    case "swap":
+      g.pending=0;g.blind=0;
+      cmd=setGoal(g,$("goal").value,t);break;
+    case "launched":
+      g.shots++;g.pending++;g.lastShot=t;
+      if(v.moving&&!v.waiting){
+        g.station="已提交靶机事件";g.resumeAt=t+10;
+        g.earliest=t+(g.goal==="2"?1.2:0);cmd="F";
+      }
+      break;
+    case "miss":g.pending--;break;
+    case "hit":
+      g.hits++;g.pending--;g.blind=t+2;
+      if(!v.base)g.outHit=true;
+      else if(g.goal==="0"){g.station="已请求换点";cmd="F"}
+      else if(v.waiting){g.station="已请求恢复往返";g.resumeAt=Infinity;cmd="F"}
+      break;
+    case "resumeMotion":g.station="已请求恢复往返";g.resumeAt=Infinity;cmd="F";break;
+    case "home":g.station="回中待核实";g.returned=true;cmd="3";break;
+  }
+  return cmd;
+}
+function matchReady(){
+  return linked()&&direct()&&owner&&writer&&serialPort===bindings.B&&!sim&&!writing&&allowed("send");
+}
+async function beginMatch(){
+  if(game||!matchReady())return;
+  if(!window.confirm("确认基地靶已完成标定且位于中点？开始联动将提交所选目标模式，可能使靶机移动。"))return;
+  serialSnapshot();
+  if(!matchReady())return;
+  game={shots:0,hits:0,pending:0,blind:0,lastShot:-1,returned:false};
+  await submitMatch(game,"开始联动",setGoal(game,$("goal").value,now()/1000));
+}
+function finishMatch(why){
+  if(!game)return false;
+  const g=game;game=null;
+  const line=why+" · 发出 "+g.shots+" 枚 · 目视命中 "+g.hits+" · 未命中 "+(g.shots-g.hits-g.pending)+" · 待判定 "+g.pending;
+  log(line,"WARN");$("roundNote").textContent=line;
+  return true;
+}
+async function endMatch(){
+  if(finishMatch("联动结束")&&owner)await stop();
+  render();
+}
+async function matchEvent(id){
+  const g=game;
+  if(!g||!matchReady())return;
+  if(["1","2"].includes(g.goal)&&["launched","hit","resumeMotion"].includes(id)&&!canEvent())return;
+  if(g.goal==="0"&&id==="hit"&&!canEvent())return;
+  const cmd=applyEvent(g,id,now()/1000);
+  if(cmd!==false)await submitMatch(g,$(id).textContent,cmd);
+}
+async function submitMatch(g,title,cmd){
+  log(title+" · "+(g.goal==="out"?"前哨站":"M"+g.goal)+(cmd?" · 靶机 "+cmd:""));
+  if(cmd){
+    writing=true;render();
+    try{await writeTarget(cmd)}
+    catch(e){
+      log("联动发送未确认 "+e.message,"ERROR");
+      if(game===g){blocked=true;finishMatch("联动中止");await stop()}
+    }finally{writing=false}
+  }
+  render();
+}
+function renderMatch(){
+  for(const id of ["A","B","L","C"]){
+    const btn=$("view"+id);
+    btn.disabled=!!game||busy||scanning||writing||!!pendingStops||(owner&&d.id!==(id==="L"?"B":id));
+    btn.setAttribute("aria-pressed",String(view===id));
+  }
+  $("title").textContent=linked()?"飞镖与基地靶联动":d.name;
+  $("tag").hidden=true;
+  $("matchBox").hidden=!linked();
+  $("single").hidden=linked();
+  if(!linked())return;
+  const g=game,ready=matchReady(),v=g?matchView(g,now()/1000):null;
+  $("goal").disabled=!!g&&!v.switched;
+  $("startRound").hidden=!!g;
+  $("startRound").disabled=!ready;
+  $("endRound").hidden=!g;
+  $("events").hidden=!g;
+  for(const id of eventIds)$(id).disabled=!ready||!v?.valid[id];
+  if(g&&!canEvent()){
+    if(v.moving)for(const id of ["launched","hit","resumeMotion"])$(id).disabled=true;
+    if(g.goal==="0")$("hit").disabled=true;
+  }
+  $("swap").hidden=!v?.switched;
+  $("resumeMotion").hidden=!v?.waiting||g?.returned;
+  $("home").hidden=!v?.valid.home;
+  $("hit").className=g?.pending?"primary":"";
+  $("launched").className=g?.pending?"":"primary";
+  $("matchHint").textContent=!g?ready?"选好目标后，点击「开始联动」。":"请连接已绑定的基地靶，并在「基地靶」页完成标定。":
+    g.returned?"已请求回中，请核实状态并结束联动。":
+    (g.goal==="out"?"前哨站":"M"+g.goal)+" · "+g.station+
+    (v.switched?" · 可切换至基地靶":g.pending?(now()/1000<g.earliest?" · M2 延时中":now()/1000<g.blind?" · 命中保护中":" · 请按目视结果记录"):v.valid.resumeMotion?" · 可确认恢复往返":g.shots===4?" · 本轮已记录完毕":"");
+  if(g)$("roundNote").textContent="已发出 "+g.shots+" / 4　　目视命中 "+g.hits+"　　未命中 "+(g.shots-g.hits-g.pending)+"　　待判定 "+g.pending;
+}
+async function init(){
+  for(const id of ["A","B","L","C"])$("view"+id).onclick=()=>chooseView(id);
+  $("goal").onchange=renderMatch;
+  $("startRound").onclick=beginMatch;
+  $("endRound").onclick=endMatch;
+  for(const id of eventIds)$(id).onclick=()=>matchEvent(id);
+  setInterval(()=>{
+    if(!game)return;
+    if(!owner||!writer||blocked||paused||!fresh()||!matches()){
+      finishMatch("连接状态异常，联动中止");
+      if(owner)stop();else render();
+    }else renderMatch();
+  },100);
+  phases.forEach((name,i)=>{
+    const el=document.createElement("div");el.dataset.n=i;el.textContent=name;$("steps").append(el);
+  });
+  devices=(window.profileData||await api("/devices.json")).devices;
+  devices.forEach(x=>$("profile").add(new Option(x.id+" · "+x.name,x.id)));
+  if(bluetoothPage())$("profile").value="B";
+  switchPanel();await scan();
+  setInterval(poll,200);
+  setInterval(()=>{if(confirming||owner&&!fresh()||rack()&&s?.board&&!live())render()},80);
+  let sending=false;
+  setInterval(async()=>{
+    if(direct()||!legacy||sending||!owner||paused||document.hidden||!fresh()||!s.connected||!s.mock)return;
+    sending=true;const token=epoch;
+    try{await api("/api/heartbeat",{profile:d.id})}
+    catch(e){if(token===epoch){blocked=true;log("心跳失败，已锁定 "+e.message,"ERROR");suspend()}}
+    finally{sending=false}
+  },350);
+}
+init().catch(e=>log(e.message,"ERROR"));
+</script>
+</html>
+

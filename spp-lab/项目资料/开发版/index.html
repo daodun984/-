@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPP Lab · 设备控制台</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+<header><div class="wrap row">
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#23d6bb"/><path d="M10 11L25 24L18 30V6L25 12L10 25" stroke="#112638" stroke-width="2.5"/></svg>
+<strong>SPP Lab</strong><span class="sub">设备控制台</span><small id="mode">LOCAL</small>
+<span class="grow"></span><button id="stop">◉　镖架急停　<kbd>Space</kbd></button>
+</div></header>
+<main class="wrap">
+<nav aria-label="选择操作模式">
+<button id="viewA" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M6 21V4h12v17M3 8h18M12 8v8M9 13l3 3 3-3"/></svg>镖架</button>
+<button id="viewB" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>基地靶</button>
+<button id="viewL" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5.66 5.66 0 0 1 8 8l-2 2M14 18l-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg>联动</button>
+</nav>
+<section class="row controls">
+<select id="profile" hidden aria-label="设备"></select>
+<label>连接方式<select id="port"></select></label>
+<button id="refresh" title="刷新串口" aria-label="刷新串口">↻</button><button id="quickBind" class="primary" hidden>识别基地靶</button>
+<button id="connect" class="primary" disabled>连接设备</button>
+<span class="grow"></span><b id="link">未连接</b><span id="heartbeat">心跳 —</span><span id="lost">丢包 —</span><span id="loss">坏帧率 —</span>
+</section>
+<section id="btGuide" hidden>
+<div class="row"><h2>核对蓝牙设备</h2><b id="currentBinding"></b><span class="grow"></span><button id="forget">清除绑定</button></div>
+<p id="bindTip">先在电脑上配对，建议只给基地靶上电。选择串口后核对模块连接灯，确认无误再绑定。</p>
+<p id="identity" role="status"></p>
+<div class="row" id="verify" hidden><button id="acceptPort" class="primary">确认这是基地靶</button><button id="cancelPort">取消并关闭</button></div>
+<div class="row roles"><b id="bindingA"></b><button id="bindA">识别镖架</button><b id="bindingB"></b><button id="bindB">识别基地靶</button></div>
+<details><summary>如何区分同名设备？</summary><p>每次只给待识别的模块上电，按连接灯确认角色。识别期间只读，不发送指令。收到有效镖架状态帧时禁止绑定为基地靶。没有回传时请勿猜测。编号仅在本页有效。镖架蓝牙直连只读，动作与急停依赖原本机服务。</p></details>
+</section>
+<div class="grid">
+<section>
+<div class="row"><small id="tag">A</small><h2 id="title">设备面板</h2><span class="grow"></span><b id="status">等待连接</b></div>
+<div id="matchBox" hidden>
+<p>镖架独立完成装填和发射。实际出镖后点「记录已发出」，再按肉眼观察选择结果。联动只向基地靶发送指令。</p>
+<div class="row"><label>选择目标 <select id="goal"><option value="3">M3 中点固定</option><option value="0">M0 随机固定</option><option value="1">M1 随机移动</option><option value="2">M2 末端移动</option><option value="out">前哨站</option></select></label>
+<button id="startRound" class="primary">开始联动</button><button id="endRound" hidden>结束联动并禁能</button><button id="swap" hidden>切至基地靶</button></div>
+<p role="status" id="matchHint"></p>
+<div id="events" class="row"><button id="launched" class="primary">记录已发出</button><button id="hit">目视命中</button><button id="miss">未命中</button><button id="resumeMotion">确认恢复往返</button><button id="home">请求回中</button></div>
+<p id="roundNote"></p></div>
+<div id="stages">
+<p id="phase"></p><details><summary>查看板端阶段</summary><div id="steps"></div></details>
+<div class="row actions"><button id="load" class="primary" disabled>准备 <kbd>1</kbd></button><button id="fire" disabled>人工释放 <kbd>2</kbd></button><button id="reset" disabled>取消 / 复位 <kbd>0</kbd></button><button id="halt">急停 <kbd>Space</kbd></button></div>
+</div>
+<p id="confirm" role="status"></p><div id="sensor" hidden><div id="single"><p id="modeHint" role="status"></p><div class="row" id="commands"></div><p>选择模式会同时请求使能。请现场确认标定和运动状态。</p></div>
+<details id="settings" open><summary>靶机协议设置</summary><label id="protocol" hidden>固件格式 <select id="format"><option value="byte">现有单字节</option><option value="frame">靶机单机版 · 6 字节 SUM8</option></select></label><p id="reading"></p></details></div>
+<div id="terminal" hidden><div class="row"><select id="tx" aria-label="发送格式"><option>ASCII</option><option>HEX</option></select><input id="data" class="grow" placeholder="输入发送内容" maxlength="1536"><button id="send" class="primary" disabled>发送</button></div></div>
+</section>
+<section><div class="row"><h2 class="grow">安全状态</h2><button id="auxReset" hidden disabled>取消 / 复位</button></div><p id="fault" role="status">等待后端状态</p>
+<div id="flags"></div><p id="report"></p><div class="row gates"><span>准备许可 <b id="g1">—</b></span><span>释放许可 <b id="g2">—</b></span></div>
+</section></div>
+<details id="tools"><summary>调试工具与日志</summary>
+<section><div class="row"><button id="viewC">透传终端</button><span>切换设备前请先断开连接</span></div>
+<div id="stream" hidden><div class="row">收发记录<select id="rx" aria-label="显示格式"><option>ASCII</option><option>HEX</option></select><span class="grow"></span><button id="clearRx">清屏</button></div><pre id="frames"></pre></div></section>
+<section id="metrics"></section>
+<section class="console"><div class="row"><h2>事件日志</h2><span class="grow"></span><label><input type="checkbox" id="follow" checked> 自动滚动</label><button id="clear">清空日志</button></div><div id="logs"></div></section>
+</details>
+</main></html>
+
