@@ -1,6 +1,6 @@
 // Exercise the packaged local file with an in-memory Web Serial implementation.
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
-const html=fs.readFileSync(require("node:path").resolve(__dirname,"../../bt_web.html"),"utf8");
+const html=fs.readFileSync(require("node:path").resolve(__dirname,"../../index.html"),"utf8");
 class Element {
   setAttribute(k,v){this[k]=v}
   constructor(){this.children=[];this.dataset={};this.value=""}

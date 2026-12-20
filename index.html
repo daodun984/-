@@ -1,666 +1,936 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0d1015">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; object-src 'none'">
-<title>COMBAT · 镖架实机监测 · 串口直连</title>
-<style>
-:root{
-  --bg:#0b0e12;--panel:#14181f;--edge:#2b313b;--dim:#9ba6b7;--soft:#c2cad7;--ink:#f2f4f8;
-  --orange:#ff9c55;--accent:#ff8b3e;--ok:#64d9b4;--bad:#ff7075;--amber:#ffc266;
-  --mono:Consolas,"SFMono-Regular","Liberation Mono",monospace;--radius:15px;
-}
-*{box-sizing:border-box}
-html{background:var(--bg);color:var(--ink);font:14px/1.56 "Segoe UI","Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif}
-body,h1,h2,h3,p,ol,ul,figure,dl,dd{margin:0}
-body{min-height:100vh;background:radial-gradient(ellipse at 32% 0%,#191e27a1,transparent 56%)}
-button,select,input{font:inherit;color:inherit}
-button,select,.select{cursor:pointer;touch-action:manipulation}
-button,select{display:inline-flex;gap:9px;justify-content:center;align-items:center;min-height:40px;padding:0 14px;
-  background:#1a2029;border:1px solid #343b46;border-radius:9px;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
-button:not(:disabled):hover,select:hover{background-color:#272f3c;border-color:#586477}
-button:not(:disabled):active{transform:translateY(1px)}
-button:disabled{cursor:not-allowed;color:#828d9e;background:#181c23;border-color:#2a3039}
-button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffbb81;outline-offset:3px}
-button svg{pointer-events:none}
-svg{width:18px;height:18px;flex-shrink:0;vertical-align:middle}
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPP Lab · 设备控制台</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#162c42;font:14px "Microsoft YaHei",sans-serif}.wrap{width:min(1200px,94%);margin:auto}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.grow{flex:1}header{background:#112438;color:white;position:sticky;top:0;z-index:2;margin-bottom:22px}header .row{min-height:76px;padding:10px 0}strong{font:bold 23px Arial}.sub{color:#bac9d6;border-left:1px solid #526274;padding-left:14px}small{background:#d8f6ef;color:#007467;padding:5px 9px;border-radius:6px;font:bold 12px monospace}button,input,select{font:inherit;color:inherit}button,select,#data{background:white;border:1px solid #cdd8e2;padding:0 14px;height:40px;border-radius:8px;cursor:pointer;font-weight:600}button:hover:enabled{filter:brightness(.94);border-color:#678}button:disabled,select:disabled{cursor:default;background:#edf1f5!important;color:#8492a2!important;border-color:#dde5ec!important}#stop{background:#da303d;color:white;border:0;height:46px;font-size:16px}kbd{font:12px monospace;border:1px solid currentColor;border-radius:4px;padding:2px 5px;margin-left:6px;opacity:.85}.primary{background:#007d73;color:white;border-color:transparent}section{padding:22px 24px;background:white;border:1px solid #dce4eb;border-radius:14px;box-shadow:0 3px 8px #17395704;margin-bottom:16px}.controls{align-items:end;color:#53677b;font-size:13px}.controls select{display:block;margin-top:7px;min-width:150px;color:#17324a;font-size:14px}.controls span,.controls b{line-height:40px}#refresh{font-size:21px}.grid{display:grid;grid-template-columns:2.1fr 1fr;gap:16px}h2{font-size:18px;margin:0}#status,.ok{color:#00796c}.warn,#halt{color:#c82e3b}#halt{background:#fff3f4;border-color:#ffc0c6}#steps{display:flex;margin:32px 0;gap:4px}.step{flex:1;text-align:center;color:#718299;font-size:12px}.step:before{content:attr(data-n);display:block;margin:0 auto 10px;background:#edf2f6;border-radius:9px;font:bold 18px/44px monospace}.done:before{background:#d4f4ee;color:#00796c}.active:before{background:#007d73;color:white}.actions button,.tests button{flex:auto;padding:0 8px}#fault{background:#f3f6fa;padding:13px;border-radius:8px}.gates{justify-content:space-between;font-size:13px}.tests{gap:6px;margin-top:10px}.tests button,#stream button,#stream select,.console button{font-size:12px;height:32px}#metrics{display:grid;grid-template-columns:repeat(5,1fr);padding:18px 0}#metrics div{padding-left:12%;border-left:1px solid #e2e8ef;color:#677a90;font:14px monospace}#metrics div:first-child{border:none}#metrics b{display:block;margin-top:6px;color:#162e45;font:bold 21px monospace}.console,pre{background:#122539;color:#dbe6ef}.console .row{border-bottom:1px solid #314357;padding-bottom:12px}.console button{background:#233b51;border-color:#45586c}#logs,pre{height:160px;overflow:auto;font:13px/1.95 Consolas,monospace;overflow-wrap:anywhere}#logs{padding-top:10px}time{color:#90abc1}.INFO{color:#5ee2cd}.WARN{color:#ffcd76}.ERROR{color:#ff929b}footer{text-align:center;color:#687b8e;font-size:12px;margin:20px}#terminal,#stream{margin-top:20px}#data{min-width:100px;cursor:text}pre{padding:10px;white-space:pre-wrap;border-radius:8px}#commands button{height:auto;padding:12px}
+@media(max-width:950px){.grid{display:block}.sub{display:none}section{padding:16px}.controls .grow{display:none}}
+@media(max-width:600px){header .row{gap:6px}#mode,#stop kbd{display:none}#stop{font-size:14px;padding:0 8px}.step{font-size:10px}.step:before{font-size:14px}#metrics{grid-template-columns:repeat(3,1fr);row-gap:14px}#metrics b{font-size:16px}.controls select{min-width:100px}#steps{gap:2px}.actions{display:grid;grid-template-columns:1fr 1fr}}
 [hidden]{display:none!important}
-.wrap{width:min(1280px,93%);margin:auto}
-.row,.bar,.brand,.tabset,.tag,.section-head,.smallbtn,.flag,.tools,.caption,.eyebrow,.source{display:flex;align-items:center}
-.bar,.section-head{justify-content:space-between;gap:14px}
-.row,.tools{gap:10px}
-header{background:#0f1318ed;border-bottom:1px solid #262c35}
-header .bar{height:70px}
-.brand{gap:11px;font:italic 950 22px/1 Arial,sans-serif;letter-spacing:1px}
-.brand svg{width:39px;height:33px;color:var(--accent)}
-.tabset{align-self:stretch;margin-left:32px;gap:6px}
-.topLeft{align-self:stretch}
-.tabset button,.ghost,.smallbtn,.iconbtn{background:transparent;border-color:transparent}
-.tabset button{position:relative;border-radius:0;height:100%;padding:0 20px;color:var(--dim);font-weight:600}
-.tabset button[aria-pressed=true]{color:var(--orange)}
-.tabset button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;width:75%;height:3px;background:var(--accent);border-radius:3px}
-.tabset button:hover,.ghost:hover,.smallbtn:hover,.iconbtn:hover{border-color:transparent!important}
-.tag,.source,.flag,.eyebrow{gap:7px}
-.tag{border:1px solid #694527;background:#342519;color:#ffb071;border-radius:6px;padding:4px 10px;font-size:13px;font-weight:600}
-.tag svg{width:16px}
-.ghost{color:var(--soft);padding:0 10px}
-h1{font-size:26px;letter-spacing:1px;line-height:1.3}
-h2{display:flex;align-items:center;gap:9px;font-size:16px;letter-spacing:.4px;font-weight:650}
-h2 svg{color:var(--dim);width:19px;height:19px}
-h3{font-size:16px}
-.heading{padding:25px 0 21px}
-.heading .caption{gap:14px}
-.source{color:var(--dim);font-size:13px}
-.source svg{width:15px}
-.title-lock{border-left:1px solid #3a414c;padding-left:15px}
-#stageTitle{display:block;font-size:clamp(33px,3vw,44px);font-weight:700;letter-spacing:1.5px;line-height:1.22;margin:13px 0 12px}
-#stageTitle.long{font-size:clamp(27px,2.4vw,33px)}
-#stageHint{color:var(--soft);max-width:385px;font-size:14px;min-height:44px}
-#faultNote{font-size:13px;color:var(--dim);margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#faultNote strong{font:600 13px var(--mono);color:var(--soft);border:1px solid #424956;padding:3px 7px;border-radius:5px}
-#faultNote.bad,#stageTitle.bad,.bad{color:var(--bad)}
-#faultNote.bad strong{color:var(--bad);border-color:#874049}
-.warn{color:var(--amber)}
-.ok{color:var(--ok)}
-.muted{color:var(--dim)}
-button.primary:not(:disabled){background:var(--accent);color:#231609;border-color:#ff9b58;font-weight:650}
-button.primary:hover:not(:disabled){background:#ffa15e;border-color:#ffa666}
-#status{display:grid;grid-template-columns:repeat(8,1fr);margin:16px 0;padding:19px 0}
-.indicator{padding-left:clamp(13px,1.55vw,25px);border-left:1px solid var(--edge);min-width:0}
-.indicator:first-child{border:0}
-.indicator dt{font-size:13px;color:var(--dim)}
-.indicator dd{display:flex;align-items:center;gap:9px;margin-top:5px;font-size:15px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
-.lamp{flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 10%,transparent)}
-.muted .lamp{color:#626d7e}
-.bottom{grid-template-columns:minmax(0,1fr) minmax(0,1.48fr)}
-.bottom .panel{padding:17px 22px}
-.readings{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);row-gap:15px;margin:13px 0 1px}
-.readings dt{font-size:13px;color:var(--dim)}
-.readings dd{font:600 23px/1.42 var(--mono);letter-spacing:-.4px;margin-top:2px;overflow-wrap:anywhere}
-.readings small{font:400 13px var(--mono);margin-left:5px;color:var(--dim);letter-spacing:0}
-#feed{min-height:127px;height:138px;overflow:auto;scrollbar-width:thin;scrollbar-color:#444e60 transparent;margin-top:10px}
-.entry{display:grid;grid-template-columns:99px 44px 1fr;gap:10px;padding:7px 0;font-size:13px;line-height:1.5;color:#d2d9e4;border-top:1px solid #ffffff0a}
-.entry time{color:#9da8b9;font-size:12px;line-height:21px}
-.entry span:last-child{overflow-wrap:anywhere;white-space:pre-wrap}
-.entry b{font-weight:550;font-size:12px;line-height:20px;text-align:center;border-radius:5px;background:color-mix(in srgb,currentColor 9%,transparent);align-self:start}
-.entry .info{color:#95bdf7}
-#feedTools{gap:1px}
-footer{margin:19px 0 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--dim)}
-footer svg{width:15px}
-footer .mono{letter-spacing:1px;color:#8894a6}
-dialog{background:#171c24;color:var(--ink);width:min(600px,94%);max-height:88dvh;border:1px solid #38404d;border-radius:17px;padding:0;box-shadow:0 24px 110px #0009}
-dialog::backdrop{background:#05080dcf;backdrop-filter:blur(4px)}
-dialog .section-head{position:sticky;top:0;padding:16px 22px;background:#171c24;border-bottom:1px solid var(--edge);z-index:1}
-dialog h2{font-size:19px}
-dialog article{padding:20px 23px 24px;color:#cbd3de;overflow-wrap:anywhere}
-dialog h3{font-size:16px;color:var(--ink);margin:18px 0 6px}
-dialog article>:first-child{margin-top:0}
-dialog p,dialog li{line-height:1.8}
-dialog ol,dialog ul{padding-left:21px}
-dialog li+li{margin-top:7px}
-dialog strong{color:var(--orange)}
-dialog .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
-.notice{border-radius:9px;background:#33271d;border:1px solid #68462d;color:#ffd1ac;padding:12px 15px}
-details{border-top:1px solid var(--edge);padding:13px 0}
-summary{cursor:pointer;font-weight:600;color:var(--ink)}
-details p{margin:8px 0 0}
-#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);border:1px solid #535d6e;border-radius:10px;background:#262e3b;
- box-shadow:0 8px 35px #0007;color:white;font-size:14px;max-width:90%;width:max-content;padding:12px 18px;pointer-events:none;z-index:9}
-#toast:empty{display:none}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-a{color:var(--orange);text-decoration:none}a:hover{text-decoration:underline}
-a:focus-visible{outline:2px solid var(--orange);outline-offset:5px}
-.brand span{font-size:13px;font-weight:550;font-style:normal;letter-spacing:1.3px;font-family:inherit;border-left:1px solid #414956;padding-left:17px;margin-left:8px;color:#a1adbe}
-.panel{border-radius:var(--radius);border:1px solid var(--edge);background:var(--panel);min-width:0;overflow:hidden}
-.heading{padding:27px 0 22px}
-.tag{color:#85dec6;background:#122e2c;border-color:#24564d}
-#demo{color:var(--soft);display:flex;gap:7px;align-items:center;margin-left:7px}
-#demo[aria-disabled=true]{color:var(--dim);cursor:not-allowed}
-.layout,.bottom{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(355px,1fr);gap:16px}
-.hero{position:relative;background:radial-gradient(ellipse at 80% 40%,#262c36,transparent 60%),linear-gradient(110deg,#191f29,#151a21)}
-.visual{position:relative;display:flex;justify-content:space-between;align-items:center;min-height:242px;padding:27px 0 19px 28px;overflow:hidden}
-.visual:before{content:"";position:absolute;inset:0;background:radial-gradient(#839bb53f .85px,transparent 1px);background-size:16px 16px;mask-image:linear-gradient(to right,transparent 14%,black);pointer-events:none}
-.details{z-index:1;width:56%;flex:none}
-.eyebrow{font:12px var(--mono);letter-spacing:1.6px;color:var(--orange)}
-#stageTitle{font-size:clamp(26px,2.7vw,42px);line-height:1.22}
-#stageHint{min-height:45px;line-height:1.7}
-#faultNote{gap:10px}
-#dial{width:44%;height:219px;position:relative;color:var(--orange)}
-#dial svg{width:100%;height:100%;display:block}
-#dial[data-link=ok]{color:var(--ok)}#dial[data-link=bad]{color:var(--bad)}
-.strip{margin:0 26px;padding:16px 0 19px;border-top:1px solid #383f49;display:flex;align-items:center;gap:12px}
-.strip .meter{display:flex;align-items:center;gap:3px;flex:1;min-width:0;height:34px}
-.meter i{flex:1;border-radius:2px;background:#48515d;height:7px}
-.meter i.arrived{background:#63d6b5;height:21px}
-.meter i.lost{background:#f8aa64;height:13px}
-.strip .source{flex:none}
-.strip strong{font:600 19px var(--mono)}
-.card{padding:22px 23px;display:flex;flex-direction:column;gap:15px}
-.step{display:flex;gap:13px;align-items:flex-start}
-.step b{font-weight:600;font-size:15px}
-.step p{font-size:13px;color:var(--dim);margin-top:2px}
-.mark{border:1px solid #414958;background:#1b222d;color:#c3ccda;flex-shrink:0;display:grid;place-items:center;width:26px;height:26px;font:600 13px var(--mono);border-radius:50%;margin-top:2px}
-.mark.ok{border-color:#35735e;color:var(--ok);background:#15302e}
-.mark.active{color:var(--orange);border-color:#915935;background:#38281d}
-#connect{width:100%;min-height:50px;margin-top:auto;font-size:16px;font-weight:650}
-#connect svg{width:22px;height:22px}
-#connect.danger{background:#352124;color:#ffafb0;border-color:#804243}
-#connect.danger:hover{background:#49262a}
-.smallbtn{background:transparent;border:1px solid transparent;min-height:30px;font-size:13px;gap:6px;padding:0 6px;color:var(--soft)}
-.smallbtn svg{width:16px}
-#status{grid-template-columns:repeat(6,1fr)}
-.bottom{grid-template-columns:minmax(0,1fr) minmax(0,1.42fr)}
-.readings dd{font-size:21px}
-#feed{height:150px}
-#summary{color:var(--soft);font-size:13px}
-#stopWarning{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.6;color:#c2cddb}
-#stopWarning svg{flex-shrink:0;color:var(--amber);margin-top:2px}
-#close{min-width:34px;min-height:34px;padding:0}
-#deviceName{font:13px var(--mono);color:var(--dim);overflow-wrap:anywhere}
-#detailHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
-#detailHead span{font-size:12px;color:var(--dim)}
-#saved{border-top:1px solid var(--edge);padding-top:12px;margin-top:10px;display:flex;gap:12px;justify-content:space-between;align-items:center}
-#saved span{font-size:12px;color:var(--dim)}
-#support{color:var(--amber);background:#32291c;padding:10px 14px;margin-bottom:15px;border-radius:9px}
-body:has(dialog[open]){overflow:hidden}
-@media (max-width:1050px){
- .layout{grid-template-columns:minmax(0,1.5fr) minmax(315px,1fr)}
- .visual{padding-left:19px}.strip{margin:0 18px}.wrap{width:95%}.card{padding:17px}
- .bottom{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.bottom .panel{padding:16px}
- .readings dd{font-size:18px}
-}
-@media (max-width:850px){
- .entry{grid-template-columns:87px 33px 1fr;font-size:12px;gap:6px}
- .bottom .panel{padding:14px}.bottom .section-head{gap:4px}
- #status{grid-template-columns:repeat(3,1fr);row-gap:16px}.indicator:nth-child(4){border:0}
- .brand span{display:none}.strip .meter{gap:1px}
- .card{gap:12px}.section-head{gap:5px}
-}
-@media (max-width:760px){
- .wrap{width:calc(100% - 24px);max-width:600px}
- .layout,.bottom{grid-template-columns:100%;gap:12px}
- header .bar{height:60px}.brand{gap:6px;font-size:18px}.brand svg{width:31px}
- .tag{font-size:12px;gap:5px;padding:3px 6px}.ghost{padding:0 3px;gap:5px;font-size:13px}
- header .row{gap:6px}.heading{padding:19px 0 14px}
- .heading h1{font-size:22px}.heading .source{display:none}
- #demo{font-size:13px}#demo svg{width:15px}
- .visual{min-height:195px;padding:20px 7px 15px 16px}.details{width:57%}
- #dial{height:167px;width:43%}#stageTitle{font-size:26px;letter-spacing:0;margin:12px 0 9px}
- #stageHint{font-size:13px;min-height:0}#faultNote{margin-top:10px;font-size:12px;gap:5px}
- .strip{padding:8px 0;margin:0 15px}.strip strong{font-size:16px}.source{font-size:12px}
- .card{gap:11px;padding:16px}.step{gap:10px}.mark{height:23px;width:23px}.step b{font-size:14px}
- #connect{min-height:46px}.indicator{padding-left:13px}.indicator dd{font-size:14px}
- #status{margin:12px 0;padding:13px 0}
- .bottom .panel{padding:14px}.readings{row-gap:11px}
- #feed{height:175px}
- footer{margin:12px 0 18px}footer .mono{display:none}.smallbtn{font-size:12px;padding:0 4px}
- #stopWarning{font-size:12px}.bar{gap:7px}
-}
-@media (max-width:380px){
- .brand{font-size:16px}
- .tag svg,.smallbtn svg,.ghost svg,.strip .source svg{display:none}
- #stageTitle{font-size:22px}.strip{gap:8px}
- .indicator dt,.readings dt{font-size:12px}
- .indicator dd{font-size:13px;gap:6px}
- #faultNote{flex-wrap:wrap}.entry{grid-template-columns:1fr 38px}.entry span:last-child{grid-column:1/-1}
- .readings dd{font-size:17px}.heading h1{font-size:20px}
-}
+
+#phase{font-size:22px;font-weight:bold;margin:20px 0 0}
+#steps{margin:18px 0 24px;gap:5px}
+.step{min-width:0}
+#fault{white-space:pre-line;line-height:1.7}
+#flags{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:#718299}
+#confirm,#report,#reading,#sensor p{font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+#confirm:empty,#report:empty{display:none}
+#commands{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#commands button{text-align:left}
+#metrics{grid-template-columns:repeat(6,1fr);row-gap:18px}
+.controls select{max-width:290px}
+.OK{color:#80e8a4}
+@media(max-width:650px){#metrics{grid-template-columns:repeat(3,1fr)}#steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.step{font-size:12px}.step:before{line-height:28px;margin-bottom:4px}#commands button{font-size:12px;padding:8px}}
+
+#matchBox p,#matchBox details{font-size:13px;line-height:1.7;color:#53677b}
+#matchBox summary{cursor:pointer}
+#matchBox #matchHint{font-weight:600;color:#036d66;background:#e8f7f5;padding:12px;border-radius:7px}
+#events button{flex:auto}
+
+
+.wrap{max-width:1090px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+nav button{height:72px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:19px;background:#fff;color:#466078;border-radius:13px}
+nav button[aria-pressed=true]{background:#006f66!important;color:#fff!important;border-color:#006f66!important;box-shadow:0 5px 12px #00786f22}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #20abcb;outline-offset:3px}
+.controls{padding:16px 22px;align-items:center}
+.controls select{display:inline-block;margin:0 0 0 12px}
+.controls button{height:44px}
+#btGuide{background:#f9fcff;padding:17px 22px;color:#496079}
+#btGuide p{margin:8px 0;line-height:1.7}
+#identity:empty{display:none}
+#bindingB{color:#007569}
+#btGuide #forget{margin-left:auto;font-size:13px;height:34px}
+#commands{margin:18px 0 12px;gap:10px}
+#commands button{min-height:50px;font-size:15px;border-radius:10px}
+#commands button:nth-child(-n+4):enabled{background:#e8f7f5;border-color:#a3dcd6;color:#006c62}
+#commands button:nth-child(6):enabled{color:#b42332;background:#fff3f4}
+summary{cursor:pointer;font-weight:600;color:#405c74;line-height:2.2}
+#settings,#tools{border-top:1px solid #dce4eb;padding:10px 0 0;margin-top:14px}
+#tools{margin:0 0 24px}
+#tools>summary{padding:6px 12px}
+#protocol{display:block;margin-top:10px}
+#events{gap:10px}
+#events button{min-height:46px}
+#matchHint{margin:18px 0}
+#roundNote{font-weight:600}
+#status{font-size:13px;color:#577187}
+#reading{margin-bottom:0}
+@media(max-width:640px){nav{gap:6px}nav button{height:55px;font-size:15px;gap:6px;padding:0 4px}nav svg{width:19px}.controls{padding:14px;gap:8px}.controls label{width:100%}.controls select{max-width:70%}.controls span,.controls b{line-height:24px}#commands button{font-size:13px;padding:8px}.grid section{padding:16px}#stop{font-size:13px}#btGuide{font-size:13px}}
+
+.roles{margin:10px 0}
+.roles button{font-size:13px;height:34px}
+#modeHint{color:#006f66;font-weight:600}
+#commands button[aria-pressed=true]{border-color:#007d73!important;box-shadow:inset 0 0 0 1px #007d73}
+#currentBinding{color:#007569}
 </style>
-</head>
-<body>
-<header>
- <div class="wrap bar">
-  <div class="brand"><svg viewBox="0 0 46 38" fill="currentColor" aria-hidden="true"><path d="M12 2H45L39.5 11H18L9 26H0Z"/><path d="M0 30L4 23H15L12 28H34L29 36H4Z"/><path d="M21 15H37L32 23H16Z"/></svg>COMBAT <span>DEVICE MONITOR</span></div>
-  <div class="row">
-   <span class="tag" data-icon="shield">实机只读</span>
-   <button class="ghost" id="help" data-icon="book">使用说明</button>
-  </div>
- </div>
-</header>
+
+<header><div class="wrap row">
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#23d6bb"/><path d="M10 11L25 24L18 30V6L25 12L10 25" stroke="#112638" stroke-width="2.5"/></svg>
+<strong>SPP Lab</strong><span class="sub">设备控制台</span><small id="mode">LOCAL</small>
+<span class="grow"></span><button id="stop">◉　镖架急停　<kbd>Space</kbd></button>
+</div></header>
 <main class="wrap">
- <div class="bar heading">
-  <div class="caption"><h1>镖架实机监测</h1><span class="source title-lock" data-icon="bluetooth">蓝牙串口直连</span></div>
-  <a href="offline.html" id="demo">离线演练与回看<i data-icon="arrow"></i></a>
- </div>
- <div id="support" hidden role="alert"></div>
- <div class="layout">
-  <section class="panel hero" aria-label="实机状态">
-    <div class="visual">
-      <div class="details" role="status">
-       <div class="eyebrow" id="enum">SERIAL / RX</div>
-       <h2 id="stageTitle">等待连接</h2>
-       <p id="stageHint">选择镖架配对的蓝牙串口。只有收到有效回报，才会显示板端数据。</p>
-       <div id="faultNote"><strong id="faultCode">故障码 —</strong><span id="faultLabel">状态未知</span></div>
-      </div>
-      <div id="dial" aria-hidden="true">
-        <svg viewBox="0 0 265 230">
-         <defs>
-           <radialGradient id="glow"><stop stop-color="currentColor" stop-opacity=".19"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
-           <pattern id="grid" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="currentColor" opacity=".16"/></pattern>
-         </defs>
-         <g transform="translate(131 115)" fill="none">
-          <circle r="115" fill="url(#glow)"/>
-          <g stroke="#465263" stroke-width=".8"><path d="M-122 0H122M0-111V111" stroke-dasharray="3 6"/><circle r="92"/><circle r="73"/><circle r="55" fill="url(#grid)"/></g>
-          <circle r="84" stroke="#607080" stroke-width="3" stroke-dasharray="1 6.33"/>
-          <circle r="94" stroke="currentColor" stroke-width="2" stroke-dasharray="44 104" stroke-dashoffset="22"/>
-          <circle r="65" stroke="currentColor" stroke-dasharray="48 54" opacity=".65"/>
-          <circle r="43" fill="#181f28" stroke="currentColor" stroke-width="1.3"/>
-          <path d="M-15-15 14 14 0 25V-25L14-14-15 15" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-          <path stroke="currentColor" d="M-111-4v8m-4-4h8m218-4v8m-4-4h8M0-92v9M0 83v9"/>
-          <circle id="rxDot" cx="0" cy="-94" r="4" fill="currentColor"/>
-         </g>
-        </svg>
-      </div>
-    </div>
-    <div class="strip"><span class="source" data-icon="pulse">近 10 秒回报</span><div class="meter" id="meter" aria-hidden="true"></div><strong id="rate">—</strong><span class="source">帧/秒</span></div>
-  </section>
-  <section class="panel card" aria-labelledby="connectionHeader">
-   <div class="section-head"><h2 id="connectionHeader" data-icon="usb">连接设备</h2><span class="source mono">9600 · 8N1</span></div>
-   <div class="step"><span class="mark" id="stepOne">1</span><div><b id="stepTitle">在电脑上配对蓝牙</b><p id="firstHint">确认镖架对应的串口，关闭占用它的其他软件。</p></div></div>
-   <div class="step"><span class="mark" id="stepTwo">2</span><div><b id="secondTitle">选择设备，等待回报</b><p id="secondHint">在系统窗口中选中对应串口，点「连接」。</p></div></div>
-   <button id="connect" class="primary" data-icon="bluetooth">选择串口并连接</button>
-   <div id="stopWarning" data-icon="warning">只接收状态，不发送任何指令。断开连接无法代替急停。</div>
-  </section>
- </div>
- <dl class="panel" id="status" aria-label="连接与板端状态"></dl>
- <div class="bottom">
-  <section class="panel">
-   <div class="section-head"><h2 data-icon="pulse">接收统计</h2><button id="more" class="smallbtn" data-icon="expand">数据说明</button></div>
-   <dl class="readings" id="values"></dl>
-   <div id="saved"><span id="summary">尚未收到有效回报</span><button id="snapshot" class="smallbtn" data-icon="download" disabled>保存快照</button></div>
-  </section>
-  <section class="panel">
-   <div class="section-head"><h2 data-icon="list">连接日志</h2>
-    <div class="row" id="feedTools">
-     <button id="pause" class="smallbtn" data-icon="pause" aria-pressed="false">暂停跟随</button>
-     <button id="save" class="smallbtn" data-icon="download">导出日志</button>
-    </div>
-   </div>
-   <div id="feed" tabindex="0" aria-label="最新记录在上"></div>
-  </section>
- </div>
- <footer><span class="source" data-icon="info">页面只显示接收到的报告，无法验证设备身份、固件版本或机构实际状态。</span><span class="mono">COMBAT &nbsp; / &nbsp; RX ONLY</span></footer>
-</main>
-<dialog id="modal" aria-labelledby="dialogTitle">
- <div class="section-head"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭" data-icon="close"></button></div>
- <article id="body"></article>
-</dialog>
-<div role="status" id="toast"></div>
-<noscript>请使用支持 JavaScript 和串口的桌面浏览器打开本页。</noscript>
-<script>
-'use strict';
+<nav aria-label="选择操作模式">
+<button id="viewA" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M6 21V4h12v17M3 8h18M12 8v8M9 13l3 3 3-3"/></svg>镖架</button>
+<button id="viewB" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>基地靶</button>
+<button id="viewL" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5.66 5.66 0 0 1 8 8l-2 2M14 18l-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg>联动</button>
+</nav>
+<section class="row controls">
+<select id="profile" hidden aria-label="设备"></select>
+<label>连接方式<select id="port"></select></label>
+<button id="refresh" title="刷新串口" aria-label="刷新串口">↻</button><button id="quickBind" class="primary" hidden>识别基地靶</button>
+<button id="connect" class="primary" disabled>连接设备</button>
+<span class="grow"></span><b id="link">未连接</b><span id="heartbeat">心跳 —</span><span id="lost">丢包 —</span><span id="loss">坏帧率 —</span>
+</section>
+<section id="btGuide" hidden>
+<div class="row"><h2>核对蓝牙设备</h2><b id="currentBinding"></b><span class="grow"></span><button id="forget">清除绑定</button></div>
+<p id="bindTip">先在电脑上配对，建议只给基地靶上电。选择串口后核对模块连接灯，确认无误再绑定。</p>
+<p id="identity" role="status"></p>
+<div class="row" id="verify" hidden><button id="acceptPort" class="primary">确认这是基地靶</button><button id="cancelPort">取消并关闭</button></div>
+<div class="row roles"><b id="bindingA"></b><button id="bindA">识别镖架</button><b id="bindingB"></b><button id="bindB">识别基地靶</button></div>
+<details><summary>如何区分同名设备？</summary><p>每次只给待识别的模块上电，按连接灯确认角色。识别期间只读，不发送指令。收到有效镖架状态帧时禁止绑定为基地靶。没有回传时请勿猜测。编号仅在本页有效。镖架蓝牙直连只读，动作与急停依赖原本机服务。</p></details>
+</section>
+<div class="grid">
+<section>
+<div class="row"><small id="tag">A</small><h2 id="title">设备面板</h2><span class="grow"></span><b id="status">等待连接</b></div>
+<div id="matchBox" hidden>
+<p>镖架独立完成装填和发射。实际出镖后点「记录已发出」，再按肉眼观察选择结果。联动只向基地靶发送指令。</p>
+<div class="row"><label>选择目标 <select id="goal"><option value="3">M3 中点固定</option><option value="0">M0 随机固定</option><option value="1">M1 随机移动</option><option value="2">M2 末端移动</option><option value="out">前哨站</option></select></label>
+<button id="startRound" class="primary">开始联动</button><button id="endRound" hidden>结束联动并禁能</button><button id="swap" hidden>切至基地靶</button></div>
+<p role="status" id="matchHint"></p>
+<div id="events" class="row"><button id="launched" class="primary">记录已发出</button><button id="hit">目视命中</button><button id="miss">未命中</button><button id="resumeMotion">确认恢复往返</button><button id="home">请求回中</button></div>
+<p id="roundNote"></p></div>
+<div id="stages">
+<p id="phase"></p><details><summary>查看板端阶段</summary><div id="steps"></div></details>
+<div class="row actions"><button id="load" class="primary" disabled>准备 <kbd>1</kbd></button><button id="fire" disabled>人工释放 <kbd>2</kbd></button><button id="reset" disabled>取消 / 复位 <kbd>0</kbd></button><button id="halt">急停 <kbd>Space</kbd></button></div>
+</div>
+<p id="confirm" role="status"></p><div id="sensor" hidden><div id="single"><p id="modeHint" role="status"></p><div class="row" id="commands"></div><p>选择模式会同时请求使能。请现场确认标定和运动状态。</p></div>
+<details id="settings" open><summary>靶机协议设置</summary><label id="protocol" hidden>固件格式 <select id="format"><option value="byte">现有单字节</option><option value="frame">靶机单机版 · 6 字节 SUM8</option></select></label><p id="reading"></p></details></div>
+<div id="terminal" hidden><div class="row"><select id="tx" aria-label="发送格式"><option>ASCII</option><option>HEX</option></select><input id="data" class="grow" placeholder="输入发送内容" maxlength="1536"><button id="send" class="primary" disabled>发送</button></div></div>
+</section>
+<section><div class="row"><h2 class="grow">安全状态</h2><button id="auxReset" hidden disabled>取消 / 复位</button></div><p id="fault" role="status">等待后端状态</p>
+<div id="flags"></div><p id="report"></p><div class="row gates"><span>准备许可 <b id="g1">—</b></span><span>释放许可 <b id="g2">—</b></span></div>
+</section></div>
+<details id="tools"><summary>调试工具与日志</summary>
+<section><div class="row"><button id="viewC">透传终端</button><span>切换设备前请先断开连接</span></div>
+<div id="stream" hidden><div class="row">收发记录<select id="rx" aria-label="显示格式"><option>ASCII</option><option>HEX</option></select><span class="grow"></span><button id="clearRx">清屏</button></div><pre id="frames"></pre></div></section>
+<section id="metrics"></section>
+<section class="console"><div class="row"><h2>事件日志</h2><span class="grow"></span><label><input type="checkbox" id="follow" checked> 自动滚动</label><button id="clear">清空日志</button></div><div id="logs"></div></section>
+</details>
+</main><script>window.profileData={"devices":[{"id":"A","name":"镖架","panel":"stages","commands":[{"label":"准备","button":"load","key":"1","shortcut":"1","api":"/api/key"},{"label":"人工释放","button":"fire","key":"2","shortcut":"2","api":"/api/key"},{"label":"取消 / 复位","button":"reset","key":"0","shortcut":"0","api":"/api/key"},{"label":"急停","button":"halt","key":"estop","shortcut":"Space","api":"/api/key"}]},{"id":"B","name":"基地靶","panel":"sensor","commands":[{"label":"随机固定目标","key":"0","hex":"30"},{"label":"随机移动目标","key":"1","hex":"31"},{"label":"末端移动目标","key":"2","hex":"32"},{"label":"中点固定目标","key":"3","hex":"33"},{"label":"使能请求","key":"E","hex":"45"},{"label":"禁能请求","key":"D","hex":"44"},{"label":"单次事件","key":"F","hex":"46"},{"label":"心跳","key":"P","hex":"50"}]},{"id":"C","name":"透传终端","panel":"terminal"}]};</script>
+<script>"use strict";
+// 电控已确认：板载固件为蓝牙自动分支，协议按交接文档；测试前已卸除执行机构、弹体和储能。模拟端口仅用于回归。
 const $=id=>document.getElementById(id);
-const el=(tag,cls,text)=>{
-  const n=document.createElement(tag);
-  if(cls)n.className=cls;
-  if(text!==undefined)n.textContent=text;
-  return n;
-};
-const paths={
- bluetooth:'M6 6l12 12-6 4V2l6 4-12 12',
- usb:'M10 3v5m4-5v5M7 8h10v5l-3 3h-4l-3-3zM12 16v5',
- arrow:'M4 12h16m-6-6 6 6-6 6',
- warning:'M12 3 2 21h20zM12 9v5m0 3h.01',
- layers:'M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5',
- target:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M11 12h2',
- book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
- offline:'M3 3l18 18 M2 9Q4 7 6 6 M10 5q7-1 12 4 M5 13q3-2 5-2 M15 11q2 0 4 2 M8 17q4-3 8 0 M12 20h.1',
- lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
- sliders:'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h3m4 0h11M7 4h4v4H7zM13 10h4v4h-4zM6 16h4v4H6z',
- down:'M6 9l6 6 6-6',
- refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',
- upload:'M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6',
- download:'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5',
- pad:'M6 6h12q3 0 4 11 0 5-6-1H8q-6 6-6 1Q3 6 6 6ZM6 11h4M8 9v4M15 12h.2M18 10h.2',
- checklist:'M9 5h12M9 12h12M9 19h12M2 5l1.5 1.5L6 3M2 12l1.5 1.5L6 10M2 19l1.5 1.5L6 17',
- play:'M6 4v16l13-8z',next:'M4 12h16m-7-7 7 7-7 7',undo:'M4 10h11a5 5 0 1 1 0 10h-4M9 5l-5 5 5 5',
- info:'M2.5 12a9.5 9.5 0 1 0 19 0 9.5 9.5 0 1 0-19 0M12 11v5M12 8v.1',
- stop:'M8 2h8l6 6v8l-6 6H8l-6-6V8ZM9 9h6v6H9Z',
- pulse:'M2 12h5l3-9 4 18 3-9h5',expand:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
- list:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
- pause:'M8 5v14m8-14v14',shield:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5ZM8 12l3 3 5-6',
- close:'M6 6l12 12M18 6 6 18',check:'M4 13l5 5L20 6',circle:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0',
- flag:'M6 22V3h13l-3 5 3 5H6',history:'M4 10a8 8 0 1 1 1 7M4 4v6h6M12 8v5l3 2'
-};
-function icon(name){
- const holder=el('span');
- holder.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
- return holder.firstChild;
+const phases=["待机","平台下降","平台上升","拉弦","扳机扣紧","回程","等待确认","释放中","故障停机"];
+const enums="IDLE PREPARE FEED_UP LOAD COCK RETURN_HOME WAIT_RELEASE RELEASE FAULT".split(" ");
+const faults=["无自动流程故障","电机、yaw 反馈或零位未就绪","反馈数据非法","自动配置非法","阶段超时","保持、扣紧或释放条件丢失","运行中启动编号异常变化","电机行程越界","跟踪误差（旧码）","双机同步差（旧码）","单程运动超时未收敛","运动调度间隔超过 20 ms"];
+let devices=[],ports=[],d,s=null,stamp=-Infinity,epoch=0,busy=false,owner=false,paused=false;
+let blocked=false,pendingStops=0,lastId=0,records=[],lastEvent="",polling=false;
+let service=false,legacy=false,sim=false,confirming=null,report="",seen=[],submitted="",scanning=false;
+let selectedMode=null,lastF=-Infinity,m0Expiry=Infinity;
+function clearMode(){selectedMode=null;m0Expiry=Infinity}
+function canEvent(){return selectedMode!==null&&now()-lastF>=100}
+function noteCommand(ch){
+  if(/^[0-3]$/.test(ch)){selectedMode=ch;m0Expiry=Infinity}
+  if(ch==="D")clearMode();
+  if(ch==="F"){
+    lastF=now();
+    if(selectedMode==="0")m0Expiry=lastF+11200;
+    if(selectedMode==="3")log("M3 固定中点，靶机不响应 F","WARN");
+  }
 }
-document.querySelectorAll('[data-icon]').forEach(n=>n.tagName==='I'?n.replaceWith(icon(n.dataset.icon)):n.prepend(icon(n.dataset.icon)));
-function label(node,name,text){node.replaceChildren(icon(name),document.createTextNode(text))}
-const faults=['无流程故障','反馈或零位未就绪','反馈数据非法','自动配置非法','阶段超时','保持条件丢失',
-  '启动编号异常变化','电机行程越界','跟踪误差（旧码）','双机同步差（旧码）','单程运动超时','调度间隔过长'];
-function rowOf(entry){
- const colors={ok:'正常',info:'信息',warn:'注意',error:'异常'};
- const level=Object.hasOwn(colors,entry.level)?entry.level:'info';
- const r=el('div','entry');
- r.append(el('time','',entry.t),el('b',level==='error'?'bad':level,colors[level]),el('span','',entry.msg));
- return r;
+let targetReady=false,writing=false,lastPing=0,activePort="",stopPending=false;
+const rack=()=>d?.id==="A", target=()=>d?.id==="B";
+const isEstop=cmd=>cmd?.button==="halt"||cmd?.key==="estop";
+const now=()=>performance.now();
+const clock=()=>new Date().toTimeString().slice(0,8);
+function log(msg,level="INFO"){
+  const line=document.createElement("div"), t=document.createElement("time"), b=document.createElement("b");
+  t.textContent=clock(); b.className=level; b.textContent="  ["+level+"]  ";
+  line.append(t,b,String(msg)); $("logs").append(line);
+  if($("logs").childElementCount>400) $("logs").firstChild.remove();
+  if($("follow").checked) $("logs").scrollTop=$("logs").scrollHeight;
 }
-function toast(text){
- clearTimeout(toastTimer);$('toast').textContent=text;
- toastTimer=setTimeout(()=>$('toast').textContent='',3500);
+
+// HTTP adapter. Only local, same-origin requests. Never retry a command.
+async function api(path,body,keepalive=false){
+  if(location.protocol!=="http:" || location.hostname!=="127.0.0.1") throw Error("请从本机 127.0.0.1 打开");
+  const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),800);
+  try{
+    const res=await fetch(path,{keepalive,mode:"same-origin",redirect:"error",cache:"no-store",signal:ctrl.signal,
+      ...(body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})});
+    const out=res.status===204?{}:await res.json();
+    if(!res.ok || out.ok===false || out.error) throw Error(out.error||"HTTP "+res.status);
+    return out;
+  }finally{clearTimeout(timer)}
 }
-// Receive-only Web Serial. No backend, outgoing stream or background session.
-const TITLES=['待机','平台下降','平台上升','拉弦','扳机扣紧','回程','等待人工确认','释放中','故障停机'];
-const STALE=1500;
-const config={baudRate:9600,dataBits:8,stopBits:1,parity:'none',flowControl:'none'};
-const available=window.isSecureContext&&typeof navigator.serial?.requestPort==='function';
-let toastTimer, session=null,phase='idle',lastNote='',paused=false,unread=0;
-const historyRows=[];
-const freshStats=()=>({bytes:0,valid:0,invalid:0,discarded:0,other:0,times:[],last:null,board:null,lastClock:'',previousKey:'',stale:false});
-let stats=freshStats();
-const stamp=()=>{const d=new Date();return d.toTimeString().slice(0,8)+'.'+String(d.getMilliseconds()).padStart(3,'0')};
-function crc16(bytes){
- let crc=0xffff;
- for(const byte of bytes){
-   crc^=byte<<8;
-   for(let i=0;i<8;i++)crc=((crc<<1)^((crc&0x8000)?0x1021:0))&0xffff;
- }
- return crc;
+
+const fresh=()=>s!==null&&now()-stamp<650&&!document.hidden;
+const age=()=>Number.isFinite(s?.board?.age_s)&&s.board.age_s>=0?s.board.age_s+(now()-stamp)/1000:Infinity;
+const live=()=>fresh()&&s.connected===true&&age()<1.5;
+const matches=()=>owner&&s?.port===activePort&&activePort===$("port").value;
+function normalize(raw){
+  if(typeof raw.connected!=="boolean")throw Error("后端缺少 connected");
+  if(!rack()){
+    if(raw.connected&&raw.profile!==d.id)throw Error("设备身份不匹配");
+    return raw;
+  }
+  if(!legacy)return raw;
+  if(raw.mock!==true||raw.connected&&raw.profile!=="A")throw Error("不支持的模拟服务");
+  const halted=!!raw.fault, stage=raw.stage===8?0:raw.stage;
+  return {...raw,board:raw.connected?{age_s:0,online:raw.online,armed:raw.online&&!halted,manual_mode:false,
+    auto_state:stage,estop:halted,auto_fault:0,rx_ok:raw.rx_ok,rx_bad:raw.rx_bad,uptime_s:raw.uptime}:null,
+    host:{switch_right:stage?1:2,estop:halted,firing:stage===7,last_action:raw.fault}};
 }
-function readBoard(f){
- const word=i=>f[i]|(f[i+1]<<8);
- return {online:!!(f[4]&1),armed:!!(f[4]&2),estop:!!(f[4]&4),manual_mode:!!(f[4]&8),
-         auto_state:f[5]>>>4,auto_fault:f[9]&15,completed_cycles:f[9]>>>4,
-         uptime_s:word(12)/100,rx_ok:word(6),rx_bad:f[8]};
+function fillPorts(){
+  const list=ports.filter(x=>x.profile===d.id);
+  const bluetooth=(rack()||target())&&bluetoothPage();
+  $("port").replaceChildren(new Option(list.length?"请选择串口":"无匹配端口",""),
+    ...list.map(x=>new Option(x.port+(x.kind?" · "+x.kind:""),x.port)));
+  if(bluetooth){
+    if(!list.length)$("port").replaceChildren();
+    $("port").add(new Option(bindings[d.id]?d.name+" · "+portLabel(bindings[d.id]):"电脑蓝牙 · SPP","@serial"),0);
+    $("port").value=rack()&&list.length?list[0].port:"@serial";
+  }
 }
-// Keep at most 15 partial bytes. Only a validated STATUS refreshes the displayed data.
-function parser(s,onStatus){
- let tail=new Uint8Array(0);
- return chunk=>{
-   s.bytes+=chunk.length;
-   const bytes=new Uint8Array(tail.length+chunk.length);
-   bytes.set(tail);bytes.set(chunk,tail.length);
-   let i=0;
-   while(i<bytes.length){
-     if(bytes[i]!==0x55){i++;s.discarded++;continue}
-     if(bytes.length-i<2)break;
-     if(bytes[i+1]!==0xaa){i++;s.discarded++;continue}
-     if(bytes.length-i<3)break;
-     if(bytes[i+2]!==0x81&&bytes[i+2]!==0x82){i++;s.discarded++;continue}
-     if(bytes.length-i<16)break;
-     const frame=bytes.subarray(i,i+16);
-     if(crc16(frame.subarray(0,14))!==(frame[14]|(frame[15]<<8))){
-       s.invalid++;s.discarded++;i++;continue;
-     }
-     if(frame[2]===0x81)onStatus(readBoard(frame));
-     else s.other++;
-     i+=16;
-   }
-   tail=bytes.slice(i);
- };
+async function scan(){
+  if(scanning||owner)return;
+  if(!localPage()){fillPorts();render();return}
+  scanning=true;render();
+  try{
+    const r=await api("/api/ports");
+    ports=r.ports.map(x=>x.path?{port:x.path,kind:x.kind,profile:"A"}:x).filter(x=>x.profile&&x.port);
+    legacy=!r.ports.some(x=>x.path)&&r.ports.some(x=>x.port&&x.profile==="A");
+    service=true;log("串口列表已更新，请明确选择目标");
+  }catch(e){ports=[];service=false;log(e.message,"ERROR")}
+  finally{scanning=false;fillPorts();render()}
 }
-function value(id,text){const n=$(id);if(n.textContent!==String(text))n.textContent=text}
-function follow(){
- label($('pause'),paused?'play':'pause',paused?'继续跟随'+(unread?' ('+Math.min(unread,999)+')':''):'暂停跟随');
- $('pause').setAttribute('aria-pressed',String(paused));
+function switchPanel(){
+  clearMode();$("identity").textContent="";
+  if(!linked()||$("profile").value!=="B")view=$("profile").value;
+  epoch++;s=null;stamp=-Infinity;confirming=null;report=lastEvent=submitted=activePort="";
+  sim=blocked=paused=targetReady=stopPending=false;seen=[];
+  d=devices.find(x=>x.id===$("profile").value);
+  $("format").value="byte";
+  $("tag").textContent=d.id; $("title").textContent=d.name;
+  for(const p of ["stages","sensor","terminal"]) $(p).hidden=d.panel!==p;
+  $("stream").hidden=d.panel==="stages";
+  $("auxReset").hidden=d.panel==="stages";
+  document.querySelector(".gates").hidden=d.panel!=="stages";
+  $("commands").replaceChildren();
+  $("auxReset").hidden=true;
+  $("stop").textContent=rack()?"◉　镖架急停　Space":target()?"◉　基地靶禁能　D":"◉　终端断开";
+  $("metrics").replaceChildren();
+  renderRackCommands();
+  if(target())for(const cmd of d.commands||[]){
+    const btn=document.createElement("button");
+    btn.textContent=(/^\d$/.test(cmd.key)?"M":"")+cmd.key+"　"+(cmd.key==="E"?"使能 / 标定":cmd.label);btn.title="HEX "+cmd.hex; btn.onclick=()=>targetCommand(cmd);
+    $("commands").append(btn);
+  }
+  $("data").value=""; lastId=0; records=[]; display(); fillPorts(); render(); log("切换至 "+d.name);
 }
-function log(msg,level='info'){
- const item={t:stamp(),level,msg};
- historyRows.unshift(item);
- if(historyRows.length>200)historyRows.pop();
- if(paused){unread++;follow();return}
- $('feed').prepend(rowOf(item));
- if($('feed').childElementCount>200)$('feed').lastChild.remove();
- $('feed').scrollTop=0;
+function estopCommand(){return (d?.commands||[]).find(isEstop)||{key:"estop",api:"/api/key"}}
+function rackCommand(cmd){
+  if(!cmd)return;
+  if(isEstop(cmd))return stop();
+  key(cmd.key,cmd.api);
 }
-function accept(s,b){
- const now=performance.now();
- const key=[b.estop,b.auto_fault,b.manual_mode,b.online,b.armed,b.auto_state].join(',');
- if(s.stale||s.last!==null&&now-s.last>=STALE)log('已重新收到有效回报。','ok');
- if(!s.valid)log('已收到首条有效回报。请通过配对信息核对设备身份。','ok');
- s.last=now;s.lastClock=stamp();s.board=b;s.valid++;s.stale=false;
- s.times.push(now);if(s.times.length>4096)s.times.splice(0,2048);
- if(s.previousKey!==key){
-   const summary=[b.estop?'板端急停已上报':'板端急停未触发',b.manual_mode?'手动模式':'自动模式',
-     b.online?'控制在线':'控制离线',b.armed?'联锁就绪':'联锁未就绪',
-     TITLES[b.auto_state]||'未知阶段 '+b.auto_state,'故障码 '+b.auto_fault];
-   log(summary.join(' · '),b.estop||b.auto_fault||b.auto_state===8?'error':!b.online||b.manual_mode||b.auto_state>8?'warn':'info');
- }
- s.previousKey=key;
+function renderRackCommands(){
+  if(!rack())return;
+  for(const cmd of d.commands||[]){
+    const btn=cmd.button&&$(cmd.button);
+    if(!btn)continue;
+    btn.replaceChildren(cmd.label+" ");
+    const kbd=document.createElement("kbd");
+    kbd.textContent=cmd.shortcut||cmd.key;
+    btn.append(kbd);
+    btn.title="POST "+(cmd.api||"/api/key")+" "+JSON.stringify({key:cmd.key});
+    btn.onclick=()=>rackCommand(cmd);
+  }
 }
-const metrics=['回报帧龄','有效回报','校验失败','接收字节','板端计时','板端坏帧'];
-const states=['电脑串口','状态回报','控制通道','接收联锁','板端急停','流程故障'];
-function buildReadouts(){
- for(const [i,k] of states.entries()){
-   const div=el('div','indicator'),dd=el('dd'),v=el('span');
-   v.id='lamp'+i;dd.append(el('span','lamp'),v);div.append(el('dt','',k),dd);$('status').append(div);
- }
- for(const [i,k] of metrics.entries()){
-   const div=el('div'),dd=el('dd'),v=el('span'),u=el('small');
-   v.id='stat'+i;u.id='unit'+i;dd.append(v,u);div.append(el('dt','',k),dd);$('values').append(div);
- }
- for(let i=0;i<40;i++)$('meter').append(el('i'));
+function display(){
+  const hex=$("rx").value==="HEX";
+  $("frames").textContent=records.map(r=>r.time+"  "+r.dir+"  "+(hex?r.hex:r.hex.split(" ").map(h=>{
+    const n=parseInt(h,16);return n>=32&&n<127?String.fromCharCode(n):"\\x"+h;
+  }).join(""))).join("\n");
+  $("frames").scrollTop=$("frames").scrollHeight;
 }
-function indicator(i,txt,tone='muted'){
- const id='lamp'+i;
- value(id,txt);$(id).parentElement.className=tone;
+function record(dir,hex){
+  records.push({dir,hex,time:clock()}); if(records.length>300) records.shift(); display();
 }
-function summary(b,age,open,now){
- if(!available)return ['UNSUPPORTED','浏览器不支持','用电脑上的新版 Chrome 或 Edge 打开本地文件。','warn'];
- if(phase==='select')return ['SELECT PORT','正在选择串口','请在浏览器弹窗中选择已核实的镖架蓝牙串口。',''];
- if(phase==='opening')return ['OPENING','正在打开串口','正在等待系统打开所选串口。',''];
- if(phase==='closing')return ['CLOSING','正在断开','正在释放串口。所有板端读数已隐藏。',''];
- if(phase==='closeError')return ['CLOSE ERROR','关闭未确认','未确认串口已释放，请重试关闭。','bad'];
- if(!open)return lastNote?['DISCONNECTED','串口未连接',lastNote,'warn']:['SERIAL / RX','等待连接','选择镖架配对的蓝牙串口。只有收到有效回报，才会显示板端数据。',''];
- if(!b){
-   if(age!==null)return ['STALE','回报已过期','已超过 1.5 秒没有新的有效回报。上次的板端状态已隐藏。','warn'];
-   if(now-session.since<3000)return ['LISTENING','等待回报','电脑已打开串口，等待第一条有效的板端状态。',''];
-   if(stats.bytes)return ['NO STATUS','未识别状态','收到了数据，但没有有效状态。请核对设备和状态格式。','warn'];
-   return ['NO DATA','尚无数据','串口已打开，未收到字节。无法据此判断固件版本。','warn'];
- }
- if(b.estop)return ['BOARD STOP','板端急停上报','急停标志已置位。此页不能验证机械停稳或解除急停。','bad'];
- if(b.auto_fault||b.auto_state===8)return ['BOARD FAULT','板端报告故障','请保留当前日志并核对故障码。此页不会清除故障。','bad'];
- if(b.manual_mode)return ['MANUAL','手动模式','板端上报手动模式。页面只显示状态。','warn'];
- if(b.auto_state>8)return ['UNKNOWN','未知阶段','板端上报了未定义的阶段编号 '+b.auto_state+'。','warn'];
- if(!b.online)return ['RX / STATUS','控制离线','已收到板端状态。此页不发送控制心跳，通信回报和控制在线是两项指标。','warn'];
- return ['RX / STATUS',TITLES[b.auto_state],'收到有效回报。显示的是板端报告的软件阶段，不能证明实际机构位置。',''];
+
+function reason(){
+  if(direct()){
+    if(!serialAvailable())return "浏览器未提供 Web Serial。请使用最新版桌面 Chrome 或 Edge，允许串口访问。";
+    if(!bindings[d.id])return "请先识别"+d.name+"，确认连接灯后绑定";
+    if(rack())return "蓝牙直连仅读取状态。控制和急停仍需镖架本机服务。";
+    return !owner?"已绑定基地靶，请核对固件格式后连接":paused||blocked||!writer?"直连已锁定，请断开检查":"";
+  }
+  if(!localPage())return "请通过本机 127.0.0.1 服务打开此面板。";
+  if(!service)return "本地服务不可达";
+  if(!owner)return !ports.some(x=>x.profile===d.id)?"当前服务未提供此设备接口":"请选择端口并连接";
+  if(!fresh())return "主机状态未知或过期";
+  if(!matches()||s.connected!==true)return "连接或端口不匹配";
+  if(s.error)return s.error;
+  if(paused||blocked||stopPending)return "指令已锁定，需核对状态";
+  if(!rack())return s.profile===d.id&&s.online===true&&s.can_send===true?"":"后端未授权发送";
+  const b=s.board,h=s.host;
+  if(!live())return "板端无回报或帧龄过期";
+  if(h?.estop!==false||b.estop!==false)return "急停锁定或状态未知";
+  if(b.auto_state===8||b.auto_fault!==0)return "板端故障或故障未知，请排查";
+  if(b.manual_mode!==false)return b.manual_mode?"手动模式":"控制模式未知";
+  if(b.online!==true||b.armed!==true)return "离线或接收联锁未就绪";
+  if(h.firing!==false)return "释放请求中或状态未知";
+  if(![0,6].includes(b.auto_state))return "当前阶段不接受动作";
+  if(b.auto_state===0?(s.can_load!==true||h.switch_right!==2):(s.can_fire!==true||h.switch_right!==1))return "后端许可或主机档位不满足";
+  return "";
+}
+function allowed(k){
+  if(!d||busy||pendingStops||scanning||document.hidden)return false;
+  if(k==="connect")return !game&&!owner&&(direct()?serialAvailable()&&!!bindings[d.id]:service)&&!!$("port").value&&(direct()||ports.some(x=>x.port===$("port").value&&x.profile===d.id));
+  if(k==="disconnect")return owner;
+  if(!fresh()||!matches()||s.connected!==true||paused)return false;
+  if(k==="0")return !direct()&&rack()&&live()&&typeof s.host?.estop==="boolean"&&typeof s.board.estop==="boolean"&&!stopPending;
+  if(reason())return false;
+  if(k==="send")return !rack()&&(!target()||targetReady);
+  return rack()&&submitted!==k&&((k==="1"&&s.board.auto_state===0)||(k==="2"&&s.board.auto_state===6));
+}
+function pendingType(k){
+  return k==="0"?(s?.host?.estop||s?.board?.estop||blocked?"解除急停":"取消"):k==="1"?"准备":"人工释放";
+}
+function checkConfirm(){
+  if(confirming&&(now()-confirming.time>=4000||!allowed(confirming.k)||pendingType(confirming.k)!==confirming.type))confirming=null;
+}
+function key(k,api="/api/key"){
+  checkConfirm();
+  if(!allowed(k))return;
+  const type=pendingType(k);
+  if(type!=="取消"){
+    if(confirming?.k!==k){confirming={time:now(),k,type};render();return}
+    if(now()-confirming.time<500)return;
+  }
+  confirming=null;submitted=k;
+  perform(String(api).replace(/^\/api\//,""),{key:k},type,r=>{if(k==="0"){blocked=false;report="已请求复位，等待板端回报"}});
 }
 function render(){
- const now=performance.now(),open=phase==='open';
- const age=open&&stats.last!==null?now-stats.last:null;
- const b=age!==null&&age<STALE?stats.board:null;
- if(open&&age!==null&&!b&&!stats.stale){
-   stats.stale=true;log('回报已过期，板端读数已隐藏。','warn');
- }
- const [tag,heading,hint,tone]=summary(b,age,open,now);
- value('enum',tag);value('stageTitle',heading);$('stageTitle').className=tone;
- value('stageHint',hint);$('dial').dataset.link=tone==='bad'?'bad':b?'ok':'';
- value('faultCode','故障码 '+(b?String(b.auto_fault).padStart(2,'0'):'—'));
- value('faultLabel',b?(b.auto_state===8&&!b.auto_fault?'原因未报告':faults[b.auto_fault]||'未知故障'):'状态未知');
- $('faultNote').className=b&&(b.auto_fault||b.auto_state===8)?'bad':'';
- indicator(0,open?'已打开':phase==='idle'?'未连接':phase==='closeError'?'待确认':'处理中',open?'ok':'muted');
- indicator(1,b?'有效':age!==null?'过期':open?'等待中':'—',b?'ok':open?'warn':'muted');
- if(b){
-   indicator(2,b.online?'在线':'离线',b.online?'ok':'warn');
-   indicator(3,b.armed?'已就绪':'未就绪',b.armed?'ok':'warn');
-   indicator(4,b.estop?'已上报':'未触发',b.estop?'bad':'ok');
-   indicator(5,b.auto_fault?'故障 '+b.auto_fault:b.auto_state===8?'故障停机':'无故障',b.auto_fault||b.auto_state===8?'bad':'ok');
- }else for(let i=2;i<6;i++)indicator(i,'—');
- const active=open||stats.bytes>0;
- const list=[[age===null?null:Math.round(age),'ms'],[active?stats.valid:null],[active?stats.invalid:null],
-   [active?stats.bytes:null,'B'],[b?b.uptime_s.toFixed(1):null,'s'],[b?.rx_bad]];
- list.forEach(([v,u],i)=>{value('stat'+i,v??'—');value('unit'+i,v!=null&&u?u:'')});
- $('stepOne').className='mark '+(open?'ok':'active');
- $('stepTwo').className='mark '+(b?'ok':open?'active':'');
- value('stepOne',open?'✓':'1');value('stepTwo',b?'✓':'2');
- value('stepTitle',open?'串口已打开':'在电脑上配对蓝牙');
- value('firstHint',open?'浏览器已打开你所选的串口，设备身份仍需人工核对。':'确认镖架对应的串口，关闭占用它的其他软件。');
- value('secondTitle',b?'已收到有效状态':open?'等待有效状态':'选择设备，等待回报');
- value('secondHint',b?'板端阶段　'+(TITLES[b.auto_state]||'未知 '+b.auto_state)+'　·　'+(b.manual_mode?'手动模式':'自动模式'):
-   open?'接收计数增加后，再查看下方各项状态。':'在系统窗口中选中对应串口，点「连接」。');
- value('summary',stats.lastClock?'最近有效回报　'+stats.lastClock:'尚未收到有效回报');
- $('snapshot').disabled=!b;
- while(stats.times.length&&stats.times[0]<now-10000)stats.times.shift();
- const hits=Array(40).fill(0);let rate=0;
- if(open)for(const t of stats.times){
-   const slot=39-Math.floor((now-t)/250);
-   if(slot>=0&&slot<40)hits[slot]++;
-   if(t>now-1000)rate++;
- }
- value('rate',open?rate:'—');
- for(let i=0;i<40;i++){
-   const n=$('meter').children[i];
-   n.className=hits[i]?'arrived':open&&session.since<=now-(40-i)*250?'lost':'';
-   n.style.height=hits[i]?Math.min(32,7+hits[i]*6)+'px':'';
- }
+  if(!d)return;
+  checkConfirm();
+  const v=fresh()?s:null,b=live()?v.board:null,h=v?.host,l=v?.link;
+  const lock=owner||busy||pendingStops>0||scanning||!!game;
+  renderMatch();
+  for(const id of ["profile","port","refresh"])$(id).disabled=lock;
+  $("connect").textContent=owner?"断开连接":direct()?busy?"正在连接…":"连接电脑蓝牙":"连接设备";
+  const needBinding=direct()&&!bindings[d.id]&&!owner;
+  $("bindTip").textContent="先在电脑上配对，建议只给"+d.name+"上电。选择同名设备后核对连接灯，再确认绑定。";
+  $("currentBinding").textContent=bindings[d.id]?d.name+" · "+portLabel(bindings[d.id]):d.name+" · 未绑定";
+  $("quickBind").hidden=!needBinding;
+  $("quickBind").disabled=lock||!serialAvailable();
+  $("connect").hidden=needBinding;
+  $("bindTip").hidden=!!bindings[d.id];
+  $("quickBind").textContent=identifying?"识别中…":"识别"+d.name;
+  $("refresh").hidden=!localPage();
+  $("btGuide").hidden=!!game||owner||!direct();
+  for(const role of ["A","B"]){
+    $("bind"+role).disabled=lock||!serialAvailable()||!!bindings[role];
+    $("binding"+role).textContent=(role==="A"?"镖架":"基地靶")+" · "+(bindings[role]?portLabel(bindings[role]):"未绑定");
+  }
+  $("forget").disabled=lock||(!bindings.A&&!bindings.B);
+  $("verify").hidden=!probe?.ready;
+  $("connect").disabled=!allowed(owner?"disconnect":"connect");
+  $("mode").textContent=direct()?rack()?"蓝牙 · 只读":"电脑蓝牙":!localPage()?"需要本机服务":rack()&&owner?(sim?"模拟会话":"实机会话"):sim?"模拟会话":legacy?"本地调试":"本地服务";
+  $("link").textContent=owner?(v?.connected?"串口已开":"状态未知"):"未连接";
+  $("heartbeat").textContent=rack()?"帧龄 "+(fresh()&&Number.isFinite(age())?Math.round(age()*1000)+" ms":"—"):"心跳 "+(owner&&!paused&&!blocked&&(!target()||targetReady&&lastPing>0&&now()-lastPing<650)?"运行中":"—");
+  $("lost").textContent=v?.rx_lost!=null?"丢包 "+v.rx_lost:"";
+  $("loss").textContent="";
+  $("status").textContent=rack()&&direct()&&!b?"蓝牙只读":rack()?enums[b?.auto_state]??"—":target()?"无设备回执":v?.online?"在线":"—";
+  $("phase").textContent=rackSummary(b);
+  [...$("steps").children].forEach((el,i)=>el.className="step"+(!b?"":i===b.auto_state?" active":i<b.auto_state&&b.auto_state<8?" done":""));
+  for(const cmd of rack()?d.commands||[]:[])if(cmd.button&&!isEstop(cmd))$(cmd.button).disabled=!allowed(cmd.key);
+  $("send").disabled=!allowed("send");
+  if(!game&&now()>=m0Expiry){clearMode();log("M0 换点与检测时间已到（估算），请核实位置后重新选模式")}
+  $("modeHint").textContent=selectedMode===null?"先选模式，再发送单次事件 F。":"已请求 M"+selectedMode+(selectedMode==="3"?" · 固定中点，不响应 F":" · 请现场核实运动状态");
+  [...$("commands").children].forEach((btn,i)=>{
+    const k=d.commands[i].key;
+    btn.disabled=!!game||!allowed("send")||writing||(k==="F"&&!canEvent());
+    if(/^[0-3]$/.test(k))btn.setAttribute("aria-pressed",String(selectedMode===k));
+  });
+  $("commands").hidden=!!game;
+  $("protocol").hidden=!(direct()||target()&&sim&&legacy);$("format").disabled=lock&&!(target()&&sim&&legacy);
+  $("reading").textContent=(target()&&sim&&legacy?"仅预览 · ":"")+targetNotice();
+  $("confirm").textContent=confirming?"再次按 "+confirming.k+" 确认"+confirming.type+"，间隔 0.5～4 秒。Esc 放弃。":rack()?"准备、人工释放、解除急停需二次确认。进度仅表示软件阶段。":"";
+  $("confirm").className=confirming?"warn":"";
+  const code=b?.auto_fault,why=reason();
+  $("fault").textContent=(rack()?"故障 "+(code==null?"—":code+" · "+(faults[code]??"未知故障"))+"\n":"")+(why||"当前操作仍需遵守设备联锁");
+  $("fault").className=owner&&why?"warn":"";
+  $("flags").replaceChildren();
+  const flags=direct()?{"Web Serial":!!navigator.serial,"串口已开":v?.connected}:{"本地服务":service,"串口已开":v?.connected};
+  if(rack())Object.assign(flags,{"遥测新鲜":v?.connected&&v.board?live():null,"控制在线":b?.online,"接收联锁":b?.armed,"手动模式":b?.manual_mode,"主机急停":h?.estop,"板端急停":b?.estop});
+  for(const [name,val] of Object.entries(flags)){
+    const el=document.createElement("span"),known=typeof val==="boolean";
+    el.textContent=name+"  "+(known?val?"是":"否":"—");
+    el.className=!known?"":val!==/急停|手动/.test(name)?"ok":"warn";$("flags").append(el);
+  }
+  $("report").textContent=[report,rack()&&owner?(h?.estop?"主机已锁定 · ":"")+(b?.estop?"板端已回报急停，实际输出待核实":"板端急停未确认"):"",h?.last_action].filter(Boolean).join(" / ");
+  for(const k of ["1","2"])$("g"+k).textContent=allowed(k)?"允许":"关闭";
+  const data=rack()?{"在线 online":b?.online,"联锁 armed":b?.armed,rx_ok:b?.rx_ok,rx_bad:b?.rx_bad,"运行时间 s":b?.uptime_s,"主机发送":l?.tx,"状态接收":l?.rx_status,"短写":l?.tx_short,"杂字节":l?.garbage,"频率 Hz":l?.rate_hz,"板端周期":b?.completed_cycles,"观察完成":h?.shots}:
+    {online:v?.online,armed:v?.armed,rx_ok:v?.rx_ok,rx_bad:v?.rx_bad,uptime:v?.uptime};
+  $("metrics").replaceChildren(...Object.entries(data).map(([k,val])=>{
+    const el=document.createElement("div"),num=document.createElement("b");num.textContent=val??"—";el.append(k,num);return el;
+  }));
 }
-function setPhase(next){
- phase=next;
- const start=phase==='idle',stop=phase==='open';
- $('connect').disabled=!available||!(start||stop||phase==='closeError');
- $('connect').className=start?'primary':'danger';
- label($('connect'),start?'bluetooth':'usb',{idle:'选择串口并连接',select:'选择串口中…',opening:'正在连接…',open:'断开连接',closing:'正在断开…',closeError:'重试关闭'}[phase]);
- $('demo').setAttribute('aria-disabled',String(!start));
- if(start)$('demo').setAttribute('href','offline.html');else $('demo').removeAttribute('href');
- render();
+function ingest(next){
+  if(!next.connected){
+    owner=false;confirming=null;log("串口已断开 "+(next.error||next.fault||""),"WARN");return;
+  }
+  if(!matches())throw Error("端口不匹配");
+  const stage=next.board?.auto_state;
+  if(submitted==="1"&&stage!==0||submitted==="2"&&stage!==6)submitted="";
+  if(next.host?.estop===true||next.board?.estop===true)stopPending=false;
+  const msg=[next.online===false?"离线":"串口已开",phases[stage],next.fault,next.error].filter(Boolean).join(" ");
+  if(msg!==lastEvent){log(msg,next.error||next.fault?"WARN":"INFO");lastEvent=msg}
+  const lines=(next.log||[]).map(x=>JSON.stringify(x));
+  for(const line of lines)if(!seen.includes(line)){
+    const x=JSON.parse(line);log(x.t+" "+x.msg,String(x.level||"info").toUpperCase());
+  }
+  seen=lines;
+  if(!rack())for(const f of next.frames||[])if(f.id>lastId){record("RX",f.hex);lastId=f.id}
 }
-$('demo').onclick=e=>{if(phase!=='idle'){e.preventDefault();toast('请先断开连接，再进入离线页。')}};
-function errorHint(err,stage){
- if(err?.name==='NotFoundError'&&stage==='select')return '已取消选择串口，没有建立连接。';
- if(err?.name==='SecurityError'||err?.name==='NotAllowedError')return '浏览器未授予串口权限。请在桌面浏览器里直接打开本地文件。';
- if(err?.name==='InvalidStateError')return '串口已被打开。请确认没有其他页面占用。';
- if(stage==='opening')return '打开串口失败。请检查配对状态、串口选择和其他占用程序。';
- return '读取已中断，请核对蓝牙连接。此页不会自动重连。';
+async function poll(){
+  if(direct()){if(owner){serialSnapshot();render()}return}
+  if(!owner||document.hidden||polling||pendingStops||(paused&&!(legacy&&rack()&&s?.mock&&!blocked))||busy)return;
+  polling=true;const token=epoch,start=now();
+  try{
+    const raw=await api("/api/state");
+    if(token!==epoch)return;
+    if(now()-start>=650)throw Error("状态响应过期");
+    s=normalize(raw);stamp=start;service=true;
+    if(legacy)sim=raw.mock===true;
+    ingest(s);
+  }catch(e){
+    if(token===epoch){service=false;s=null;blocked=true;confirming=null;log(e.message,"ERROR");suspend()}
+  }finally{polling=false;render()}
 }
-async function finish(s,msg,level='info'){
- if(!s||s!==session)return;
- if(s.closing)return s.closing;
- s.cancelled=true;lastNote=msg;
- const old=phase;
- setPhase('closing');
- log(msg,level);
- s.closing=(async()=>{
-   if(s.port)s.port.removeEventListener('disconnect',s.lost);
-   if(s.reader){try{await s.reader.cancel()}catch{}}
-   if(s.pump)await s.pump;
-   if(s.opened){
-     try{await s.port.close();s.opened=false}
-     catch(e){
-       if(!s.removed&&e?.name!=='InvalidStateError'){
-         log('系统未确认串口已关闭，请重试关闭。','error');
-         s.closing=null;setPhase('closeError');return;
-       }
-     }
-   }
-   if(session!==s)return;
-   if(old==='open'||old==='closeError')log('接收已结束，累计 '+stats.bytes+' 字节，'+stats.valid+' 条有效回报。');
-   session=null;setPhase('idle');
- })();
- return s.closing;
+async function perform(path,body,label,done){
+  if(busy||pendingStops)return;
+  busy=true;const token=++epoch;confirming=null;render();
+  try{
+    const out=await api("/api/"+path,body);
+    if(token!==epoch)return;
+    if(out.ok!==true)throw Error("无主机确认");
+    done?.(out);log(label+" · "+(out.msg||"主机已处理，执行未确认"));
+  }catch(e){blocked=true;log(label+" · "+e.message,"ERROR")}
+  finally{busy=false;s=null;render();poll()}
 }
-async function pump(s,reader){
- let cause='串口数据流已结束。';
- try{
-   while(!s.cancelled&&session===s){
-     const {value:chunk,done}=await reader.read();
-     if(done||s.cancelled||session!==s)break;
-     if(chunk?.length){
-       const before=stats.invalid,valid=stats.valid;
-       s.parse(chunk);
-       if(!before&&stats.invalid)log('发现校验失败的数据，已丢弃。','warn');
-       if(!valid&&stats.valid)render();
-     }
-   }
- }catch(e){cause=errorHint(e,'read')}
- finally{
-   try{reader.releaseLock()}catch{}
-   s.reader=null;
-   if(!s.cancelled)queueMicrotask(()=>finish(s,cause,'error'));
- }
+async function stop(){
+  finishMatch("联动停止");
+  if(identifying){++epoch;finishProbe(false);if(!rack())return}
+  confirming=null;blocked=true;submitted="";pendingStops++;epoch++;
+  report=rack()?"急停请求中，板端未确认":target()?"禁能请求中":"请求断开";render();
+  try{
+    if(rack()){
+      stopPending=owner;
+      const cmd=estopCommand();
+      const r=await api(cmd.api||"/api/key",{key:cmd.key},true);
+      report=(r.msg||"主机已处理急停请求")+(owner?"":" · 板端未确认");
+    }else if(target()){
+      await disableTarget();report=sim?"模拟禁能 · 仅预览":"已提交禁能，设备未确认";
+    }else if(owner){await api("/api/disconnect",{},true);owner=false;report="终端已断开"}
+    else report="终端未连接";
+    log(report,"WARN");
+  }catch(e){report="请求未确认，请检查现场 · "+e.message;log(report,"ERROR")}
+  finally{pendingStops--;if(!direct())s=null;render();poll()}
 }
-async function begin(){
- if(!available||session||phase!=='idle')return;
- const s={cancelled:false,removed:false,opened:false};
- session=s;lastNote='';setPhase('select');
- try{
-   const port=await navigator.serial.requestPort();
-   if(s!==session||s.cancelled)return;
-   s.port=port;setPhase('opening');
-   s.lost=()=>{s.removed=true;if(s.opened)finish(s,'串口设备已断开。','error')};
-   port.addEventListener('disconnect',s.lost);
-   await port.open(config);
-   s.opened=true;
-   if(s.removed||s.cancelled||session!==s||document.hidden){
-     await finish(s,'连接期间页面离开或设备掉线，已取消本次会话。','warn');return;
-   }
-   if(!port.readable)throw new Error('Stream unavailable');
-   s.reader=port.readable.getReader();
-   s.since=performance.now();stats=freshStats();
-   s.parse=parser(stats,b=>accept(stats,b));
-   setPhase('open');log('已打开所选串口，开始只读接收。','ok');
-   s.pump=pump(s,s.reader);
- }catch(e){
-   const hint=errorHint(e,phase);
-   await finish(s,hint,e?.name==='NotFoundError'?'info':'error');
- }
+function send(input){
+  if(d.panel!=="terminal"||!allowed("send"))return;
+  let hex=input;
+  if(hex===undefined){
+    const text=$("data").value;
+    if($("tx").value==="ASCII"){
+      if(/[^\x00-\x7F]/.test(text))return log("仅支持 ASCII","WARN");
+      hex=Array.from(text,c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join(" ");
+    }else hex=text;
+  }
+  hex=hex.replace(/\s/g,"").toUpperCase();
+  if(!/^(?:[0-9A-F]{2}){1,512}$/.test(hex))return log("请输入 1 至 512 字节，HEX 需成对","WARN");
+  hex=hex.match(/../g).join(" ");
+  perform("send",{profile:d.id,hex},"已发送 "+hex.split(" ").length+" 字节",()=>record("TX",hex));
 }
-$('connect').onclick=()=>{
- if(phase==='idle')begin();
- else if(phase==='open'||phase==='closeError')finish(session,'已请求断开本页的串口连接。');
+
+
+const direct=()=>(target()||rack())&&$("port").value==="@serial";
+// SerialPort references are scoped to this document. Never use the name or list position as an identity.
+const bindings={A:null,B:null},portLabels=new WeakMap();
+let probe=null,portNumber=0,identifying=false;
+function portLabel(port){
+  if(!portLabels.has(port))portLabels.set(port,"SPP "+String(++portNumber).padStart(2,"0"));
+  return portLabels.get(port);
+}
+const serialOptions={baudRate:9600,bufferSize:1024,dataBits:8,stopBits:1,parity:"none",flowControl:"none"};
+
+// Passive SPP monitoring. Only accept complete STATUS frames with a valid CRC.
+let latestBoard=null,boardAt=-Infinity,monitor=null;
+function statusDecoder(onStatus){
+  let tail=[];
+  return bytes=>{
+    const buf=tail.concat(Array.from(bytes));
+    let i=0;
+    while(i+16<=buf.length){
+      if(buf[i]!==0x55||buf[i+1]!==0xaa||buf[i+2]!==0x81){i++;continue}
+      let crc=0xffff;
+      for(let j=i;j<i+14;j++){
+        crc^=buf[j]<<8;
+        for(let bit=0;bit<8;bit++)crc=((crc<<1)^((crc&0x8000)?0x1021:0))&65535;
+      }
+      if(crc!==(buf[i+14]|buf[i+15]<<8)){i++;continue}
+      const f=buf[i+4];
+      onStatus({online:!!(f&1),armed:!!(f&2),estop:!!(f&4),manual_mode:!!(f&8),
+        auto_state:buf[i+5]>>4,rx_ok:buf[i+6]|buf[i+7]<<8,rx_bad:buf[i+8],
+        auto_fault:buf[i+9]&15,completed_cycles:buf[i+9]>>4,
+        uptime_s:(buf[i+12]|buf[i+13]<<8)/100});
+      i+=16;
+    }
+    tail=buf.slice(i);
+  };
+}
+function listenStatus(port,onStatus,onLost){
+  if(!port.readable)return null;
+  const reader=port.readable.getReader(),decode=statusDecoder(onStatus);
+  let active=true;
+  const task=(async()=>{
+    try{
+      while(active){
+        const {value,done}=await reader.read();
+        if(!active||done)break;
+        if(value)decode(value);
+      }
+    }catch(e){if(active)log("串口读取异常 "+e.message,"ERROR")}
+    finally{reader.releaseLock();if(active)onLost()}
+  })();
+  return async()=>{active=false;try{await reader.cancel()}catch{}await task};
+}
+async function identify(role){
+  if(owner||busy||scanning||pendingStops||!serialAvailable()||bindings[role]||document.hidden)return;
+  const name=role==="B"?"基地靶":"镖架",token=++epoch;
+  busy=identifying=true;render();
+  $("identity").textContent="请选择要识别的"+name+"串口…";
+  try{
+    const uuid="00001101-0000-1000-8000-00805f9b34fb";
+    const port=await navigator.serial.requestPort({filters:[{bluetoothServiceClassId:uuid}],allowedBluetoothServiceClassIds:[uuid]});
+    if(token!==epoch||document.hidden)throw Error("识别已取消");
+    const other=role==="B"?"A":"B";
+    if(bindings[other]===port)throw Error(portLabel(port)+" 已属于"+(other==="A"?"镖架":"基地靶")+"，不能重复绑定。");
+    $("identity").textContent=portLabel(port)+" 正在连接，仅用于识别…";
+    await port.open(serialOptions);
+    const current=probe={role,name,port,ready:true,token};
+    current.cancel=listenStatus(port,()=>{
+      if(probe!==current||!current.ready)return;
+      current.rackSignal=true;
+      $("identity").textContent=portLabel(port)+" 收到有效镖架状态帧。"+(role==="B"?"已阻止绑定为基地靶，请取消并重新选择。":"请核实模块指示灯。");
+      $("acceptPort").disabled=role==="B";
+    },()=>{if(probe===current&&current.ready)finishProbe(false)});
+    $("acceptPort").disabled=false;
+    if(token!==epoch||document.hidden)return finishProbe(false);
+    $("identity").textContent=portLabel(port)+" 已连接，未发送数据。请现场确认连接状态发生变化的模块确实是"+name+"。";
+    $("acceptPort").textContent="确认这是"+name;
+    render();
+  }catch(e){
+    if(probe?.token===token)await finishProbe(false);
+    busy=identifying=false;$("identity").textContent=e.name==="NotFoundError"?"已取消选择":e.message;
+    log($("identity").textContent,"WARN");render();
+  }
+}
+async function finishProbe(accept){
+  const p=probe;
+  if(!p?.ready)return;
+  p.ready=false;render();
+  try{
+    await p.cancel?.();await p.port.close();
+    if(accept&&!(p.role==="B"&&p.rackSignal)&&p.token===epoch&&!document.hidden){
+      bindings[p.role]=p.port;
+      $("identity").textContent=p.name+" 已绑定 "+portLabel(p.port)+"，识别连接已关闭。";
+    }else $("identity").textContent="识别已取消，未绑定。";
+    log($("identity").textContent);
+  }catch(e){$("identity").textContent="识别连接关闭异常，未绑定。请检查串口。";log(e.message,"ERROR")}
+  finally{probe=null;busy=identifying=false;fillPorts();render()}
+}
+$("quickBind").onclick=()=>identify(d.id);
+$("bindB").onclick=()=>identify("B");
+$("bindA").onclick=()=>identify("A");
+$("acceptPort").onclick=()=>finishProbe(true);
+$("cancelPort").onclick=()=>finishProbe(false);
+$("forget").onclick=()=>{
+  if(owner||busy||pendingStops)return;
+  bindings.A=bindings.B=null;
+  $("identity").textContent="已清除本页绑定，系统配对保持不变。";
+  fillPorts();render();
 };
-function leave(){
- if(!session)return;
- if(phase==='open')finish(session,'页面离开前台，已结束接收。','warn');
- else if(phase==='opening')session.cancelled=true;
+function bluetoothPage(){return localPage()||(location.protocol==="file:"&&!location.hostname)}
+function serialAvailable(){return bluetoothPage()&&typeof navigator.serial?.requestPort==="function"}
+let serialPort=null,writer=null,framed=false;
+function targetBytes(ch,full){
+  if(!/^[0123EDFP]$/.test(ch))throw Error("未知基地靶命令");
+  const n=ch.charCodeAt(0);
+  return Uint8Array.from(full?[0xA5,0x5A,6,n,(0xA5+0x5A+6+n)&255,13]:[n]);
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();else render()});
-window.addEventListener('pagehide',()=>{if(phase==='select')finish(session,'已离开选择窗口。');else leave()});
-window.addEventListener('pageshow',()=>render());
-$('pause').onclick=()=>{
- paused=!paused;
- if(!paused){unread=0;$('feed').replaceChildren(...historyRows.map(rowOf));$('feed').scrollTop=0}
- follow();
+function serialSnapshot(){
+  if(!owner||paused)return;
+  if(rack()){
+    s={connected:true,profile:"A",port:"@serial",board:latestBoard?{...latestBoard,age_s:(now()-boardAt)/1000}:null};
+    stamp=now();return;
+  }
+  if(!writer)return;
+  // 仅报告本地写入通道，基地靶协议无在线和联锁回读。
+  s={connected:true,profile:"B",port:"@serial",can_send:true};
+  stamp=now();
+}
+async function closeSerial(){
+  finishMatch("蓝牙连接关闭");
+  generation++;owner=false;targetReady=false;s=null;
+  const port=serialPort,w=writer,cancel=monitor;
+  monitor=null;latestBoard=null;clearMode();
+  serialPort=writer=null;
+  try{await cancel?.();w?.releaseLock();await port?.close()}catch(e){log("串口关闭异常 "+e.message,"WARN")}
+  framed=false;render();
+}
+async function openSerial(){
+  if(!direct()||!serialAvailable())return log("请使用本机 Chrome 或 Edge","WARN");
+  framed=$("format").value==="frame";
+  const token=++epoch;
+  busy=true;lastPing=0;render();
+  try{
+    const selected=bindings[d.id];
+    if(!selected||selected===bindings[rack()?"B":"A"])throw Error("请重新识别"+d.name);
+    if(navigator.serial.getPorts&&!(await navigator.serial.getPorts()).includes(selected)){
+      bindings[d.id]=null;fillPorts();throw Error("授权已失效，请重新识别"+d.name);
+    }
+    if(document.hidden||token!==epoch)throw Error("连接已取消");
+    if(target()&&!window.confirm("连接已绑定基地靶 "+portLabel(selected)+"。请核对固件支持"+(framed?"六字节帧。旧固件可能误执行帧中字节！":"单字节命令。")+"连接后将先发送禁能 D。"))return;
+    serialPort=selected;
+    await serialPort.open(serialOptions);
+    if(document.hidden||token!==epoch)throw Error("连接已取消");
+    if(target())writer=serialPort.writable.getWriter();
+    if(rack()){
+      monitor=listenStatus(selected,board=>{
+        if(serialPort===selected){latestBoard=board;boardAt=now()}
+      },()=>{if(serialPort===selected)closeSerial()});
+    }
+    owner=true;paused=blocked=targetReady=sim=false;records=[];display();serialSnapshot();
+    serialPort.addEventListener("disconnect",e=>{
+      if(serialPort===e.target){log(d.name+"串口断开，实际状态未知","ERROR");closeSerial()}
+    });
+    if(rack()){log("镖架蓝牙只读连接，等待板端状态");return}
+    await disableTarget();
+    log("靶机串口已打开，未自动使能");
+  }catch(e){
+    report=({NotFoundError:"未选择蓝牙串口。请在系统中先配对 SPP 设备。",SecurityError:"浏览器禁止串口访问，请检查站点串口权限。",NetworkError:"打开蓝牙串口失败，请确认设备已上电且未被其他串口软件占用。"})[e.name]||e.message;
+    log(report,"ERROR");await closeSerial()
+  }
+  finally{busy=false;render()}
+}
+const targetNotice=()=>(((direct()||sim&&legacy)&&$("format").value==="frame")?"六字节 SUM8":"单字节")+" · 9600 8N1 · P 每 200 ms · 先禁能 D，再手动使能"+(!navigator.serial?"。直连需要支持 Web Serial 的 Chrome / Edge。":"");
+let chain=Promise.resolve(),generation=0,initializing=false;
+function writeTarget(ch){
+  const cmd=d.commands.find(x=>x.key===ch);
+  const g=generation;
+  if(!cmd||!"0123EDFP".includes(ch)||ch.length!==1)return Promise.reject(Error("命令无效"));
+  const task=chain.then(async()=>{
+    if(g!==generation||!owner||!target())throw Error("会话已更换");
+    if(ch==="F"&&!canEvent())throw Error("请先选择模式，F 事件间隔至少 100 ms");
+    if(ch!=="D"&&(!allowed("send")||document.hidden))throw Error("当前状态未授权");
+    const bytes=targetBytes(ch,direct()?framed:sim&&legacy&&$("format").value==="frame");
+    const hex=Array.from(bytes,n=>n.toString(16).toUpperCase().padStart(2,"0")).join(" ");
+    if(sim&&legacy){
+      noteCommand(ch);
+      if(ch!=="P"){record("模拟 TX",hex);log("模拟 "+ch+" · "+hex+"，仅预览")}
+      return;
+    }
+    if(direct()){
+      if(!writer)throw Error("串口未打开");
+      await writer.write(bytes);
+    }else{
+      const r=await api("/api/send",{profile:"B",hex},ch==="D");
+      if(r.ok!==true)throw Error("无主机确认");
+    }
+    if(g!==generation)return;
+    noteCommand(ch);
+    if(ch!=="P"){record("TX",hex);log(ch+" 已提交，靶机无回执")}
+  });
+  chain=task.catch(()=>{});
+  return task;
+}
+async function disableTarget(){
+  if(!target()||!owner||!matches())throw Error("未建立靶机会话");
+  generation++;targetReady=false;clearMode();
+  await writeTarget("D");
+  targetReady=true;blocked=false;
+}
+async function targetCommand(cmd){
+  if(game)return;
+  if(cmd.key==="D")return stop();
+  if(!allowed("send")||writing||(cmd.key==="F"&&!canEvent()))return;
+  writing=true;
+  try{await writeTarget(cmd.key)}
+  catch(e){blocked=true;log(e.message,"ERROR")}
+  finally{writing=false;render()}
+}
+setInterval(async()=>{
+  if(!target()||!owner||!fresh()||paused||document.hidden||!matches()||busy||pendingStops||blocked||writing||initializing)return;
+  if((!direct()&&s.online!==true)||s.can_send!==true||s.profile!=="B")return;
+  initializing=true;
+  try{
+    if(!targetReady)await disableTarget();
+    else if(now()-lastPing>=190){lastPing=now();await writeTarget("P")}
+  }catch(e){blocked=true;log("靶机发送失败 "+e.message,"ERROR")}
+  finally{initializing=false}
+},25);
+async function disconnect(){
+  finishMatch("主动断开");
+  if(!owner)return;
+  confirming=null;paused=true;
+  if(rack()&&direct())return closeSerial();
+  if(target()){
+    try{await disableTarget()}catch(e){log("禁能未确认 "+e.message,"ERROR")}
+    if(direct())return closeSerial();
+    
+  }
+  await perform("disconnect",{},"断开会话",()=>{owner=false;report="已断开，实际状态待核实";sim=false});
+}
+function suspend(){
+  if(game){finishMatch("页面离开，联动中止");render()}
+  if(identifying){++epoch;finishProbe(false);return}
+  confirming=null;stamp=-Infinity;
+  if(!owner&&!busy)return;
+  ++epoch;blocked=paused=true;
+  if(rack()&&direct()){if(owner)closeSerial();return}
+  if(rack()){
+    const cmd=estopCommand();
+    api(cmd.api||"/api/key",{key:cmd.key},true).then(()=>log("离页急停请求已提交，板端未确认","WARN")).catch(()=>log("离页急停未确认","ERROR"));
+  }else if(target())disableTarget().catch(()=>log("禁能未确认","ERROR"));
+  report="会话已暂停，请断开后重新核对";render();
+}
+$("stop").onclick=$("halt").onclick=stop;
+document.addEventListener("keydown",e=>{
+  if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==="Escape"){confirming=null;render();return}
+  if(e.code==="Space"&&e.target!==$("data")){
+    e.preventDefault();if(!e.repeat)stop();return;
+  }
+  if(target()&&["d","x"].includes(e.key.toLowerCase())&&!e.repeat){stop();return}
+  if(e.repeat||e.target.matches("input,select,textarea,[contenteditable]"))return;
+  if(target()&&!linked()&&/^[0123fF]$/.test(e.key)){
+    const cmd=d.commands.find(item=>item.key===e.key.toUpperCase());
+    if(cmd)targetCommand(cmd);
+    return;
+  }
+  if(!rack())return;
+  const cmd=(d.commands||[]).find(item=>item.shortcut&&item.shortcut===e.key);
+  if(cmd)rackCommand(cmd);
+});
+$("connect").onclick=async()=>{
+  if(allowed("disconnect"))return disconnect();
+  if(!allowed("connect"))return;
+  activePort=$("port").value;report=submitted="";seen=[];stopPending=false;
+  
+  if(direct())return openSerial();
+  const choice=ports.find(x=>x.port===activePort&&x.profile===d.id);
+  if(!choice)return;
+  const body={port:activePort};
+  if(!rack()||legacy)body.profile=d.id;
+  await perform("connect",body,"连接",()=>{
+    owner=true;sim=choice.kind==="模拟 C 板";paused=blocked=targetReady=false;lastId=0;records=[];display();
+  });
 };
-function download(name,content,mime){
- const a=el('a');a.href=URL.createObjectURL(new Blob([content],{type:mime}));
- a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+$("profile").onchange=switchPanel;$("refresh").onclick=scan;$("port").onchange=()=>{$("format").value="byte";render()};$("format").onchange=render;
+$("send").onclick=()=>send();$("rx").onchange=display;
+$("clearRx").onclick=()=>{records=[];display()};$("clear").onclick=()=>$("logs").replaceChildren();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)suspend();else render()});
+window.addEventListener("pagehide",()=>{if(!paused)suspend()});
+function localPage(){return location.protocol==="http:"&&location.hostname==="127.0.0.1"}
+function rackSummary(board){
+  if(!board)return "等待板端状态";
+  const n=board.auto_state;
+  if(board.estop===true)return "板端急停";
+  if(n===8||board.auto_fault>0)return "故障停机";
+  if(board.manual_mode===true)return "手动模式";
+  if(board.manual_mode!==false)return "控制模式未知";
+  const action=n>=1&&n<=5?"装填中":n===6?"装填完成，等待发射":n===7?"发射阶段":n===0?"待机":"阶段未知";
+  return "自动模式 · "+action;
 }
-$('save').onclick=()=>{
- const report=['COMBAT 镖架 · 串口只读监测',new Date().toLocaleString('zh-CN')+' · 本机记录',
-    '最近一次打开串口后的累计数据　接收 '+stats.bytes+' 字节　有效回报 '+stats.valid+'　校验失败 '+stats.invalid+'　丢弃 '+stats.discarded+' 字节',
-    '最多保留 200 条事件，按时间顺序排列。',...historyRows.slice().reverse().map(e=>e.t+'  '+e.level+'  '+e.msg)];
- download('COMBAT-RX-'+Date.now()+'.txt','\uFEFF'+report.join('\n'),'text/plain;charset=utf-8');
-};
-$('snapshot').onclick=()=>{
- const age=stats.last===null?null:performance.now()-stats.last;
- if(phase!=='open'||age===null||age>=STALE){render();return toast('没有新鲜状态，无法保存快照。')}
- const saved={case:'串口接收记录 '+new Date().toLocaleString('zh-CN'),state:{source:'serial-monitor',connected:true,
-   board:{...stats.board,age_s:age/1000},link:{rx_status:stats.valid,garbage:stats.discarded},
-   log:[{t:stats.lastClock,level:'info',msg:'此快照来自串口只读接收，未提供主机急停状态。'}]}};
- download('COMBAT-RX-'+Date.now()+'.json',JSON.stringify([saved],null,2),'application/json');
-};
-function modal(title,html){
- value('dialogTitle',title);$('body').innerHTML=html;$('modal').showModal();$('modal').scrollTop=0;
+
+// Only manually observed events are recorded. No commands go to the rack here.
+let game=null,view="B";
+const linked=()=>view==="L";
+const eventIds=["swap","launched","hit","miss","resumeMotion","home"];
+function chooseView(next){
+  if(busy||scanning||writing||pendingStops||game)return;
+  const profile=next==="L"?"B":next;
+  if(owner&&profile!==d.id)return;
+  view=next;
+  $("roundNote").textContent="";
+  if(d.id!==profile){
+    $("profile").value=profile;
+    switchPanel();
+  }else render();
 }
-$('close').onclick=()=>$('modal').close();
-$('help').onclick=()=>modal('连接实机，查看回报',
- '<p class="notice">这是只读监测页。没有设备控制或急停功能。请由现场负责人先确认设备安全，确保测试时执行机构已隔离。</p>'+
- '<h3>第一次使用</h3><ol><li>在电脑上完成蓝牙配对，向负责人确认镖架对应的串口。不要凭设备名猜测。</li>'+
- '<li>用桌面版 Chrome 或 Edge 打开本地 index.html。点「选择串口并连接」，在弹窗中选择已核实的端口。</li>'+
- '<li>查看「状态回报」是否显示「有效」，以及「有效回报」是否持续增加。只看到「串口已打开」还不能确认收到板端消息。</li>'+
- '<li>需要留档时点「保存快照」或「导出日志」。点「断开连接」结束。离开前台会结束接收，回来后需要手动重新选择。</li></ol>'+
- '<h3>读不到状态</h3><p>没有端口时先确认系统配对和占用情况。端口已开但没有有效回报时，保留日志并核对当前固件是否主动发送状态。不能靠没有回报判断固件类型。</p>'+
- '<h3>关于回看</h3><p>断开后点「离线演练与回看」，再点「导入记录」，选择刚保存的 JSON 文件。离线页与当前页各自独立。</p>');
-$('more').onclick=()=>modal('接收统计怎么读',
- '<p>以下读数来自本次打开的串口，横线表示未知。状态回报只描述板端报告，端口名称和校验通过均不能证明设备身份。</p>'+
- '<h3>电脑侧</h3><p>回报帧龄指距上次收到有效状态的时间。达到 1.5 秒后，页面隐藏旧的板端读数。有效回报和校验失败由页面累计。橙色短线表示这一小段时间没有收到有效回报。</p>'+
- '<h3>板端侧</h3><p>板端计时可能回绕变小，坏帧计数到 255 后可能不再增加。控制在线与接收联锁分别显示，均不能证明实际动作或停稳。此页没有主机控制进程，因此无法报告主机急停标志。</p>'+
- '<h3>日志</h3><p>暂停跟随只冻结列表，接收和记录继续。导出包含最近 200 条事件，重开页面前请保存。断开后保留接收统计，重新连接后重新计数。</p>');
-buildReadouts();
-if(!available){
- $('support').hidden=false;$('support').textContent='此浏览器或打开方式不支持串口。请在电脑上用 Chrome 或 Edge 直接打开解压后的 index.html。';
+function matchView(g,t){
+  const moving=["1","2"].includes(g.goal);
+  const base=g.goal!=="out";
+  const switched=!base&&g.outHit&&g.shots<4&&!g.pending;
+  const judging=!g.returned&&g.pending>0;
+  const waiting=moving&&Number.isFinite(g.resumeAt);
+  const valid={
+    swap:switched&&$("goal").value!=="out",
+    launched:!g.returned&&g.shots<4&&t>=g.lastShot+.25,
+    hit:judging&&t>=g.blind&&t>=g.earliest,
+    miss:judging,
+    resumeMotion:!g.returned&&waiting&&t>=g.resumeAt,
+    home:!g.returned&&["0","1","2"].includes(g.goal)
+  };
+  return {valid,moving,base,switched,waiting};
 }
-log(available?'网页串口可用。尚未选择设备。':'此环境不支持网页串口。',available?'info':'warn');
-log('本页仅接收数据，不发送控制指令或心跳。');
-setPhase('idle');
-setInterval(()=>{if(phase==='open')render()},150);
+function setGoal(g,goal,t){
+  g.goal=goal;
+  g.station=["1","2"].includes(goal)?"已请求往返":"等待发出";
+  g.earliest=t;g.resumeAt=Infinity;
+  return goal==="out"?null:goal;
+}
+function applyEvent(g,id,t){
+  const v=matchView(g,t);
+  if(!v.valid[id])return false;
+  let cmd=null;
+  switch(id){
+    case "swap":
+      g.pending=0;g.blind=0;
+      cmd=setGoal(g,$("goal").value,t);break;
+    case "launched":
+      g.shots++;g.pending++;g.lastShot=t;
+      if(v.moving&&!v.waiting){
+        g.station="已提交靶机事件";g.resumeAt=t+10;
+        g.earliest=t+(g.goal==="2"?1.2:0);cmd="F";
+      }
+      break;
+    case "miss":g.pending--;break;
+    case "hit":
+      g.hits++;g.pending--;g.blind=t+2;
+      if(!v.base)g.outHit=true;
+      else if(g.goal==="0"){g.station="已请求换点";cmd="F"}
+      else if(v.waiting){g.station="已请求恢复往返";g.resumeAt=Infinity;cmd="F"}
+      break;
+    case "resumeMotion":g.station="已请求恢复往返";g.resumeAt=Infinity;cmd="F";break;
+    case "home":g.station="回中待核实";g.returned=true;cmd="3";break;
+  }
+  return cmd;
+}
+function matchReady(){
+  return linked()&&direct()&&owner&&writer&&serialPort===bindings.B&&!sim&&!writing&&allowed("send");
+}
+async function beginMatch(){
+  if(game||!matchReady())return;
+  if(!window.confirm("确认基地靶已完成标定且位于中点？开始联动将提交所选目标模式，可能使靶机移动。"))return;
+  serialSnapshot();
+  if(!matchReady())return;
+  game={shots:0,hits:0,pending:0,blind:0,lastShot:-1,returned:false};
+  await submitMatch(game,"开始联动",setGoal(game,$("goal").value,now()/1000));
+}
+function finishMatch(why){
+  if(!game)return false;
+  const g=game;game=null;
+  const line=why+" · 发出 "+g.shots+" 枚 · 目视命中 "+g.hits+" · 未命中 "+(g.shots-g.hits-g.pending)+" · 待判定 "+g.pending;
+  log(line,"WARN");$("roundNote").textContent=line;
+  return true;
+}
+async function endMatch(){
+  if(finishMatch("联动结束")&&owner)await stop();
+  render();
+}
+async function matchEvent(id){
+  const g=game;
+  if(!g||!matchReady())return;
+  if(["1","2"].includes(g.goal)&&["launched","hit","resumeMotion"].includes(id)&&!canEvent())return;
+  if(g.goal==="0"&&id==="hit"&&!canEvent())return;
+  const cmd=applyEvent(g,id,now()/1000);
+  if(cmd!==false)await submitMatch(g,$(id).textContent,cmd);
+}
+async function submitMatch(g,title,cmd){
+  log(title+" · "+(g.goal==="out"?"前哨站":"M"+g.goal)+(cmd?" · 靶机 "+cmd:""));
+  if(cmd){
+    writing=true;render();
+    try{await writeTarget(cmd)}
+    catch(e){
+      log("联动发送未确认 "+e.message,"ERROR");
+      if(game===g){blocked=true;finishMatch("联动中止");await stop()}
+    }finally{writing=false}
+  }
+  render();
+}
+function renderMatch(){
+  for(const id of ["A","B","L","C"]){
+    const btn=$("view"+id);
+    btn.disabled=!!game||busy||scanning||writing||!!pendingStops||(owner&&d.id!==(id==="L"?"B":id));
+    btn.setAttribute("aria-pressed",String(view===id));
+  }
+  $("title").textContent=linked()?"飞镖与基地靶联动":d.name;
+  $("tag").hidden=true;
+  $("matchBox").hidden=!linked();
+  $("single").hidden=linked();
+  if(!linked())return;
+  const g=game,ready=matchReady(),v=g?matchView(g,now()/1000):null;
+  $("goal").disabled=!!g&&!v.switched;
+  $("startRound").hidden=!!g;
+  $("startRound").disabled=!ready;
+  $("endRound").hidden=!g;
+  $("events").hidden=!g;
+  for(const id of eventIds)$(id).disabled=!ready||!v?.valid[id];
+  if(g&&!canEvent()){
+    if(v.moving)for(const id of ["launched","hit","resumeMotion"])$(id).disabled=true;
+    if(g.goal==="0")$("hit").disabled=true;
+  }
+  $("swap").hidden=!v?.switched;
+  $("resumeMotion").hidden=!v?.waiting||g?.returned;
+  $("home").hidden=!v?.valid.home;
+  $("hit").className=g?.pending?"primary":"";
+  $("launched").className=g?.pending?"":"primary";
+  $("matchHint").textContent=!g?ready?"选好目标后，点击「开始联动」。":"请连接已绑定的基地靶，并在「基地靶」页完成标定。":
+    g.returned?"已请求回中，请核实状态并结束联动。":
+    (g.goal==="out"?"前哨站":"M"+g.goal)+" · "+g.station+
+    (v.switched?" · 可切换至基地靶":g.pending?(now()/1000<g.earliest?" · M2 延时中":now()/1000<g.blind?" · 命中保护中":" · 请按目视结果记录"):v.valid.resumeMotion?" · 可确认恢复往返":g.shots===4?" · 本轮已记录完毕":"");
+  if(g)$("roundNote").textContent="已发出 "+g.shots+" / 4　　目视命中 "+g.hits+"　　未命中 "+(g.shots-g.hits-g.pending)+"　　待判定 "+g.pending;
+}
+async function init(){
+  for(const id of ["A","B","L","C"])$("view"+id).onclick=()=>chooseView(id);
+  $("goal").onchange=renderMatch;
+  $("startRound").onclick=beginMatch;
+  $("endRound").onclick=endMatch;
+  for(const id of eventIds)$(id).onclick=()=>matchEvent(id);
+  setInterval(()=>{
+    if(!game)return;
+    if(!owner||!writer||blocked||paused||!fresh()||!matches()){
+      finishMatch("连接状态异常，联动中止");
+      if(owner)stop();else render();
+    }else renderMatch();
+  },100);
+  phases.forEach((name,i)=>{
+    const el=document.createElement("div");el.dataset.n=i;el.textContent=name;$("steps").append(el);
+  });
+  devices=(window.profileData||await api("/devices.json")).devices;
+  devices.forEach(x=>$("profile").add(new Option(x.id+" · "+x.name,x.id)));
+  if(bluetoothPage())$("profile").value="B";
+  switchPanel();await scan();
+  setInterval(poll,200);
+  setInterval(()=>{if(confirming||owner&&!fresh()||rack()&&s?.board&&!live())render()},80);
+  let sending=false;
+  setInterval(async()=>{
+    if(direct()||!legacy||sending||!owner||paused||document.hidden||!fresh()||!s.connected||!s.mock)return;
+    sending=true;const token=epoch;
+    try{await api("/api/heartbeat",{profile:d.id})}
+    catch(e){if(token===epoch){blocked=true;log("心跳失败，已锁定 "+e.message,"ERROR");suspend()}}
+    finally{sending=false}
+  },350);
+}
+init().catch(e=>log(e.message,"ERROR"));
 </script>
-</body>
 </html>
+
