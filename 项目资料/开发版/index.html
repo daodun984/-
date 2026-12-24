@@ -5,7 +5,7 @@
 <title>SPP Lab · 设备控制台</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="app.js"></script>
-<header><div class="wrap row">
+<body><div id="consoleRoot"><header><div class="wrap row">
 <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#23d6bb"/><path d="M10 11L25 24L18 30V6L25 12L10 25" stroke="#112638" stroke-width="2.5"/></svg>
 <strong>SPP Lab</strong><span class="sub">设备控制台</span><small id="mode">LOCAL</small>
 <span class="grow"></span><button id="stop">◉　镖架急停　<kbd>Space</kbd></button>
@@ -16,6 +16,7 @@
 <button id="viewB" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>基地靶</button>
 <button id="viewL" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5.66 5.66 0 0 1 8 8l-2 2M14 18l-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg>联动</button>
 </nav>
+<div class="row sessions"><b id="sessionA"></b><b id="sessionB"></b><span class="grow"></span><button id="stopB" hidden>基地靶禁能 D</button></div>
 <section class="row controls">
 <select id="profile" hidden aria-label="设备"></select>
 <label>连接方式<select id="port"></select></label>
@@ -46,17 +47,17 @@
 <div class="row actions"><button id="load" class="primary" disabled>准备 <kbd>1</kbd></button><button id="fire" disabled>人工释放 <kbd>2</kbd></button><button id="reset" disabled>取消 / 复位 <kbd>0</kbd></button><button id="halt">急停 <kbd>Space</kbd></button></div>
 </div>
 <p id="confirm" role="status"></p><div id="sensor" hidden><div id="single"><p id="modeHint" role="status"></p><div class="row" id="commands"></div><p>选择模式会同时请求使能。请现场确认标定和运动状态。</p></div>
-<details id="settings" open><summary>靶机协议设置</summary><label id="protocol" hidden>固件格式 <select id="format"><option value="byte">现有单字节</option><option value="frame">靶机单机版 · 6 字节 SUM8</option></select></label><p id="reading"></p></details></div>
+<details id="settings" open><summary>靶机协议设置</summary><label id="protocol" hidden>固件格式 <select id="format"><option value="byte">现有单字节</option><option value="frame">完整帧 · 6 字节 SUM8（需核实固件）</option></select></label><p id="reading"></p></details></div>
 <div id="terminal" hidden><div class="row"><select id="tx" aria-label="发送格式"><option>ASCII</option><option>HEX</option></select><input id="data" class="grow" placeholder="输入发送内容" maxlength="1536"><button id="send" class="primary" disabled>发送</button></div></div>
 </section>
 <section><div class="row"><h2 class="grow">安全状态</h2><button id="auxReset" hidden disabled>取消 / 复位</button></div><p id="fault" role="status">等待后端状态</p>
 <div id="flags"></div><p id="report"></p><div class="row gates"><span>准备许可 <b id="g1">—</b></span><span>释放许可 <b id="g2">—</b></span></div>
 </section></div>
 <details id="tools"><summary>调试工具与日志</summary>
-<section><div class="row"><button id="viewC">透传终端</button><span>切换设备前请先断开连接</span></div>
+<section><div class="row"><button id="viewC">透传终端</button><span>透传终端和本机服务需独占会话</span></div>
 <div id="stream" hidden><div class="row">收发记录<select id="rx" aria-label="显示格式"><option>ASCII</option><option>HEX</option></select><span class="grow"></span><button id="clearRx">清屏</button></div><pre id="frames"></pre></div></section>
 <section id="metrics"></section>
-<section class="console"><div class="row"><h2>事件日志</h2><span class="grow"></span><label><input type="checkbox" id="follow" checked> 自动滚动</label><button id="clear">清空日志</button></div><div id="logs"></div></section>
+<section class="console"><div class="row"><h2 id="logTitle">事件日志</h2><span class="grow"></span><select id="logLevel" aria-label="事件日志级别"><option value="">全部</option><option value="WARN">警告和错误</option><option value="ERROR">仅错误</option></select><button id="exportLog">导出日志</button><label><input type="checkbox" id="follow" checked> 自动滚动</label><button id="clear">清空日志</button></div><div id="logs"></div></section>
 </details>
-</main></html>
+</main></div></body></html>
 

@@ -2,13 +2,16 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
 const html=fs.readFileSync(require("node:path").resolve(__dirname,"../../index.html"),"utf8");
 class Element {
+  cloneNode(){return new Element()}
+  attachShadow(){const panel=makeDom();panels.push(panel);return {append(){},getElementById:id=>panel[id],querySelector:()=>new Element()}}
   setAttribute(k,v){this[k]=v}
   constructor(){this.children=[];this.dataset={};this.value=""}
   append(...v){this.children.push(...v)}
   add(opt){if(!this.children.length)this.value=opt.value;this.append(opt)}
   replaceChildren(...v){this.children=v}
 }
-const dom=Object.fromEntries(Array.from(html.matchAll(/id="([^"]+)"/g),m=>[m[1],new Element()]));
+const makeDom=()=>Object.fromEntries(Array.from(html.matchAll(/id="([^"]+)"/g),m=>[m[1],new Element()]));
+const panels=[],dom=makeDom(),timers=[];
 let requests=0,opens=0,confirmed=false,choice,time=0;
 const writes=[];
 const port={
@@ -26,18 +29,19 @@ const rackPort={...port,writable:{getWriter(){throw Error("unexpected rack write
   }}};
 let selected=rackPort,granted=[port,rackPort];
 const c=vm.createContext({
-  document:{getElementById:id=>dom[id],createElement:()=>new Element(),querySelector:()=>new Element(),addEventListener(){}},
+  document:{body:new Element(),getElementById:id=>dom[id],createElement:()=>new Element(),querySelector:()=>new Element(),addEventListener(){}},
   window:{addEventListener(){},confirm:()=>confirmed},
   navigator:{serial:{async requestPort(opts){choice=opts;return selected},async getPorts(){return granted}}},
-  location:{protocol:"file:",hostname:""},performance:{now:()=>time},setInterval(){},
+  location:{protocol:"file:",hostname:""},performance:{now:()=>time},setInterval(fn,ms){timers.push({fn,ms})},
   Option:class{constructor(t,v){this.value=v}},fetch(){requests++}
 });
 for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[1],c);
 (async()=>{
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(dom.profile.value,"B");assert.equal(dom.port.value,"@serial");
-  dom.viewA.onclick();assert.equal(dom.profile.value,"A");
-  dom.viewL.onclick();assert.equal(dom.matchBox.hidden,false);
+  const [rack,terminal]=panels;
+  dom.viewA.onclick();assert.equal(rack.profile.value,"A");
+  rack.viewL.onclick();assert.equal(dom.matchBox.hidden,false);
   assert.equal(dom.startRound.disabled,true);assert.equal(dom.connect.disabled,true);
   dom.viewB.onclick();assert.equal(dom.matchBox.hidden,true);
   assert.equal(dom.quickBind.hidden,false);
@@ -45,15 +49,15 @@ for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[
   assert.equal(dom.acceptPort.disabled,true);
   await dom.acceptPort.onclick();assert.equal(dom.connect.disabled,true);
   dom.viewA.onclick();
-  await dom.quickBind.onclick();await new Promise(resolve=>setImmediate(resolve));await dom.acceptPort.onclick();
-  assert.match(dom.bindingA.textContent,/SPP 01/);
-  await dom.connect.onclick();await new Promise(resolve=>setImmediate(resolve));
-  vm.runInContext("serialSnapshot();render()",c);
-  assert.equal(dom.status.textContent,"WAIT_RELEASE");
-  assert.equal(dom.phase.textContent,"自动模式 · 装填完成，等待发射");
-  assert(dom.load.disabled&&dom.fire.disabled&&dom.reset.disabled);
+  await rack.quickBind.onclick();await new Promise(resolve=>setImmediate(resolve));await rack.acceptPort.onclick();
+  assert.match(rack.bindingA.textContent,/SPP 01/);
+  await rack.connect.onclick();await new Promise(resolve=>setImmediate(resolve));
+  for(const t of timers.filter(t=>t.ms===200))await t.fn();
+  assert.equal(rack.status.textContent,"WAIT_RELEASE");
+  assert.equal(rack.phase.textContent,"自动模式 · 装填完成，等待发射");
+  assert(rack.load.disabled&&rack.fire.disabled&&rack.reset.disabled);
   assert.deepEqual(writes,[]);
-  await dom.connect.onclick();dom.viewB.onclick();
+  rack.viewB.onclick();
   await dom.bindB.onclick();
   assert.match(dom.identity.textContent,/不能重复绑定/);
   assert.equal(opens,3);assert.equal(dom.connect.disabled,true);
@@ -72,7 +76,24 @@ for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[
   assert.equal(opens,6);assert.deepEqual(writes,[[68]]);
   dom.viewL.onclick();dom.goal.value="1";
   assert.equal(dom.startRound.disabled,false);
-  assert.equal(dom.viewA.disabled,true);
+  assert.equal(dom.viewA.disabled,false);
+  assert.match(dom.sessionA.textContent,/装填完成/);
+  assert.match(dom.sessionB.textContent,/无回执/);
+  rack.logLevel.value="ERROR";rack.logLevel.onchange();
+  assert(rack.logs.children.every(line=>line.hidden));
+  assert(dom.logs.children.some(line=>!line.hidden));
+  const n=rack.logs.children.length;
+  dom.clear.onclick();assert.equal(rack.logs.children.length,n);assert(n>0);
+  dom.viewA.onclick();assert.equal(rack.connect.textContent,"断开连接");
+  assert.equal(rack.stopB.hidden,false);
+  time=200;
+  for(const t of timers.filter(t=>t.ms===25))await t.fn();
+  assert.deepEqual(writes.pop(),[80]);
+  await rack.connect.onclick();
+  assert.equal(rack.stopB.hidden,false);
+  await rack.connect.onclick();
+  await new Promise(resolve=>setImmediate(resolve));
+  rack.viewL.onclick();
   await dom.startRound.onclick();
   assert.equal(dom.viewB.disabled,true);
   await dom.launched.onclick();await dom.launched.onclick();
@@ -84,12 +105,16 @@ for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[
   time+=150;await dom.launched.onclick();await dom.miss.onclick();await dom.miss.onclick();
   assert.match(dom.roundNote.textContent,/目视命中 1.*未命中 1.*待判定 0/);
   await dom.connect.onclick();assert.deepEqual(writes,[[68],[49],[70],[70],[70],[68]]);
-  assert.equal(vm.runInContext('game',c),null);
-  dom.viewB.onclick();
+  assert.equal(dom.events.hidden,true);
+  dom.viewA.onclick();
+  for(const t of timers.filter(t=>t.ms===200))await t.fn();
+  assert.equal(rack.status.textContent,"WAIT_RELEASE");
+  assert.equal(rack.stopB.hidden,true);
+  await rack.connect.onclick();rack.viewB.onclick();
   granted=[rackPort];await dom.connect.onclick();
-  assert.equal(dom.connect.disabled,true);assert.equal(opens,6);
+  assert.equal(dom.connect.disabled,true);assert.equal(opens,7);
   dom.forget.onclick();assert.match(dom.bindingA.textContent,/未绑定/);
-  for(const id of ["A","C"]){dom.profile.value=id;dom.profile.onchange();assert(dom.connect.disabled)}
+  dom.viewC.onclick();assert(terminal.connect.disabled);
   assert.equal(requests,0);
   console.log("PASS: three main views, SPP binding, live target event routing with mock writer, disconnect, no HTTP");
 })().catch(e=>{console.error(e);process.exitCode=1});

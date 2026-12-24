@@ -1,6 +1,6 @@
 // Offline tests. No HTTP, Bluetooth or native serial access.
 const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
-const source=fs.readFileSync('app.js','utf8').split('init().catch')[0];
+const source=fs.readFileSync('app.js','utf8').split('return {\n  role,init,summary')[0].replace('function createSession(role,root,host){','const role="B",root=document;');
 const elements={},events=[],writes=[];
 let time=0;
 const ctx=vm.createContext({
