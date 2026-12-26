@@ -157,7 +157,7 @@ function reason(){
   if(direct()){
     if(!serialAvailable())return "浏览器未提供 Web Serial。请使用最新版桌面 Chrome 或 Edge，允许串口访问。";
     if(!bindings[d.id])return "请先识别"+d.name+"，确认连接灯后绑定";
-    if(rack())return "蓝牙直连仅读取状态。控制和急停仍需镖架本机服务。";
+    if(rack())return "直连可监测和请求急停。装填、发射和复位需本机服务。";
     return !owner?"已绑定基地靶，请核对固件格式后连接":paused||blocked||!writer?"直连已锁定，请断开检查":"";
   }
   if(!localPage())return "请通过本机 127.0.0.1 服务打开此面板。";
@@ -231,12 +231,12 @@ function render(){
   $("forget").disabled=lock||(otherOpen()||!bindings.A&&!bindings.B);
   $("verify").hidden=!probe?.ready;
   $("connect").disabled=!allowed(owner?"disconnect":"connect");
-  $("mode").textContent=direct()?rack()?"蓝牙 · 只读":"电脑蓝牙":!localPage()?"需要本机服务":rack()&&owner?(sim?"模拟会话":"实机会话"):sim?"模拟会话":legacy?"本地调试":"本地服务";
+  $("mode").textContent=direct()?rack()?"蓝牙 · 监测与急停":"电脑蓝牙":!localPage()?"需要本机服务":rack()&&owner?(sim?"模拟会话":"实机会话"):sim?"模拟会话":legacy?"本地调试":"本地服务";
   $("link").textContent=owner?(v?.connected?"串口已开":"状态未知"):"未连接";
   $("heartbeat").textContent=rack()?"帧龄 "+(fresh()&&Number.isFinite(age())?Math.round(age()*1000)+" ms":"—"):"心跳 "+(owner&&!paused&&!blocked&&(!target()||targetReady&&lastPing>0&&now()-lastPing<650)?"运行中":"—");
   $("lost").textContent=v?.rx_lost!=null?"丢包 "+v.rx_lost:"";
   $("loss").textContent="";
-  $("status").textContent=rack()&&direct()&&!b?"蓝牙只读":rack()?enums[b?.auto_state]??"—":target()?"无设备回执":v?.online?"在线":"—";
+  $("status").textContent=rack()&&direct()&&!b?"等待状态":rack()?enums[b?.auto_state]??"—":target()?"无设备回执":v?.online?"在线":"—";
   $("phase").textContent=rackSummary(b);
   [...$("steps").children].forEach((el,i)=>el.className="step"+(!b?"":i===b.auto_state?" active":i<b.auto_state&&b.auto_state<8?" done":""));
   for(const cmd of rack()?d.commands||[]:[])if(cmd.button&&!isEstop(cmd))$(cmd.button).disabled=!allowed(cmd.key);
@@ -316,13 +316,30 @@ async function perform(path,body,label,done){
   }catch(e){blocked=true;log(label+" · "+e.message,"ERROR")}
   finally{busy=false;s=null;render();poll()}
 }
+// One fixed stop-only frame. No periodic control or release of the interlock.
+async function requestRackStop(){
+  if(!rack()||!direct()||!owner||!serialPort||serialPort!==bindings.A||serialPort===bindings.B||!latestBoard)
+    throw Error("未在本次连接收到有效镖架状态，未写入。请使用独立急停");
+  if(!serialPort.writable)throw Error("镖架串口不可写，请使用独立急停");
+  const out=serialPort.writable.getWriter();
+  try{
+    // Neutral axes, both switches down, estop asserted. Fixed CRC16 little endian.
+    await out.write(Uint8Array.of(0xaa,0x55,1,0,0,0,0,0,0,0,0,0,0,0,0x1a,0xcd,0x70));
+  }finally{out.releaseLock()}
+}
 async function stop(){
+  if(rack()&&direct()&&pendingStops)return;
   finishMatch("联动停止");
   if(identifying){++epoch;finishProbe(false);if(!rack())return}
   confirming=null;blocked=true;submitted="";pendingStops++;epoch++;
   report=rack()?"急停请求中，板端未确认":target()?"禁能请求中":"请求断开";render();
   try{
     if(rack()){
+      if(direct()&&owner){
+        await requestRackStop();
+        report="直连急停已写入，请核对板端回报和现场状态";
+        log(report,"WARN");return;
+      }
       stopPending=owner;
       const cmd=estopCommand();
       const r=await api(cmd.api||"/api/key",{key:cmd.key},true);
@@ -518,7 +535,7 @@ async function openSerial(){
     serialPort.addEventListener("disconnect",e=>{
       if(serialPort===e.target&&activeSession===serialToken){log(d.name+"串口断开，实际状态未知","ERROR");closeSerial()}
     });
-    if(rack()){log("镖架蓝牙只读连接，等待板端状态");return}
+    if(rack()){log("镖架蓝牙已连接，等待板端状态");return}
     await disableTarget();
     log("靶机串口已打开，未自动使能");
   }catch(e){
@@ -614,7 +631,7 @@ document.addEventListener("keydown",e=>{
   if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.key==="Escape"){confirming=null;render();return}
   if(e.code==="Space"&&e.composedPath?.()[0]!==$("data")&&e.target!==$("data")){
-    e.preventDefault();if(!e.repeat){stop();if(role==="A"&&sessions.B.open())sessions.B.disable()}return;
+    e.preventDefault();if(!e.repeat){stop();if(role==="A"&&sessions.B.open())sessions.B.disable();if(role==="B"&&sessions.A.open())sessions.A.disable()}return;
   }
   if(role==="A"&&sessions.B.open()&&e.key.toLowerCase()==="d"&&!e.repeat){sessions.B.disable();return}
   if(target()&&["d","x"].includes(e.key.toLowerCase())&&!e.repeat){stop();return}
@@ -682,6 +699,7 @@ function chooseView(next){
 function summary(){
   for(const id of ["A","B","L","C"])$("view"+id).disabled=!canVisit(id);
   for(const id of ["A","B"])$("session"+id).textContent=(id==="A"?"镖架":"基地靶")+" · "+(sessions[id]?.describe()||"未连接");
+  $("stopA").hidden=role!=="B"||!sessions.A?.open();
   $("stopB").hidden=role!=="A"||!sessions.B?.open();
 }
 function matchView(g,t){
@@ -828,6 +846,7 @@ async function init(config){
   devices.forEach(x=>$("profile").add(new Option(x.id+" · "+x.name,x.id)));
   $("profile").value=role;
   $("logTitle").textContent=devices.find(x=>x.id===role).name+" · 事件日志";
+  $("stopA").onclick=()=>sessions.A.disable();
   $("stopB").onclick=()=>sessions.B.disable();
   switchPanel();await scan();
   setInterval(poll,200);
@@ -849,9 +868,10 @@ return {
   },
   describe(){
     if(!owner)return bindings[role]?portLabel(bindings[role])+" · 未连接":"未连接";
+    if(rack()&&direct()&&blocked)return live()&&s.board.estop?"板端已回报急停":"急停未确认，请现场检查";
     if(paused||blocked)return "已暂停或锁定";
     if(!direct())return "本机服务";
-    return portLabel(serialPort)+" · "+(rack()?(live()?rackSummary(s.board):"只读，等待新状态"):"串口已开，无回执");
+    return portLabel(serialPort)+" · "+(rack()?(live()?rackSummary(s.board):"等待新状态"):"串口已开，无回执");
   },
   show(next){
     host.hidden=false;view=next;

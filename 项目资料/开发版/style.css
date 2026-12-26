@@ -61,6 +61,6 @@ summary{cursor:pointer;font-weight:600;color:#405c74;line-height:2.2}
 #commands button[aria-pressed=true]{border-color:#007d73!important;box-shadow:inset 0 0 0 1px #007d73}
 #currentBinding{color:#007569}
 
-.sessions{margin:0 0 16px;color:#425970;font-size:13px}.sessions b{padding:9px 12px;border-radius:8px;background:#fff}#stopB{color:#fff;background:#bd2838;border:none}
+.sessions{margin:0 0 16px;color:#425970;font-size:13px}.sessions b{padding:9px 12px;border-radius:8px;background:#fff}#stopA,#stopB{color:#fff;background:#bd2838;border:none}
 
 #logLevel{height:32px;color:#172f48;font-size:12px}

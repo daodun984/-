@@ -8,7 +8,7 @@
 <body><div id="consoleRoot"><header><div class="wrap row">
 <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#23d6bb"/><path d="M10 11L25 24L18 30V6L25 12L10 25" stroke="#112638" stroke-width="2.5"/></svg>
 <strong>SPP Lab</strong><span class="sub">设备控制台</span><small id="mode">LOCAL</small>
-<span class="grow"></span><button id="stop">◉　镖架急停　<kbd>Space</kbd></button>
+<span class="grow"></span><button id="stopA" hidden>镖架急停</button><button id="stop">◉　镖架急停　<kbd>Space</kbd></button>
 </div></header>
 <main class="wrap">
 <nav aria-label="选择操作模式">
@@ -30,7 +30,7 @@
 <p id="identity" role="status"></p>
 <div class="row" id="verify" hidden><button id="acceptPort" class="primary">确认这是基地靶</button><button id="cancelPort">取消并关闭</button></div>
 <div class="row roles"><b id="bindingA"></b><button id="bindA">识别镖架</button><b id="bindingB"></b><button id="bindB">识别基地靶</button></div>
-<details><summary>如何区分同名设备？</summary><p>每次只给待识别的模块上电，按连接灯确认角色。识别期间只读，不发送指令。收到有效镖架状态帧时禁止绑定为基地靶。没有回传时请勿猜测。编号仅在本页有效。镖架蓝牙直连只读，动作与急停依赖原本机服务。</p></details>
+<details><summary>如何区分同名设备？</summary><p>每次只给待识别的模块上电，按连接灯确认角色。识别期间只读，不发送指令。收到有效镖架状态帧时禁止绑定为基地靶。没有回传时请勿猜测。编号仅在本页有效。镖架直连收到有效状态后可请求急停，其他操作需原本机服务。</p></details>
 </section>
 <div class="grid">
 <section>

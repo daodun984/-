@@ -20,11 +20,13 @@ const port={
   addEventListener(){},async close(){}
 };
 const status=[85,170,129,1,3,96,104,0,0,0,0,0,134,16,168,211];
-const rackPort={...port,writable:{getWriter(){throw Error("unexpected rack write")}},
+const rackWrites=[];
+let deliverStatus,silent=false;
+const rackPort={...port,writable:{getWriter:()=>({write:async bytes=>rackWrites.push([...bytes]),releaseLock(){}})},
   readable:{getReader(){
     let finish;
-    const parts=[[0xff,...status.slice(0,-1),0],status.slice(0,6),status.slice(6)];
-    return {read:async()=>parts.length?{value:parts.shift()}:new Promise(resolve=>finish=resolve),
+    const parts=silent?[]:[[0xff,...status.slice(0,-1),0],status.slice(0,6),status.slice(6)];
+    return {read:async()=>parts.length?{value:parts.shift()}:new Promise(resolve=>{finish=resolve;deliverStatus=value=>resolve({value})}),
       cancel:async()=>finish?.({done:true}),releaseLock(){}};
   }}};
 let selected=rackPort,granted=[port,rackPort];
@@ -89,6 +91,17 @@ for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[
   time=200;
   for(const t of timers.filter(t=>t.ms===25))await t.fn();
   assert.deepEqual(writes.pop(),[80]);
+  assert.deepEqual(rackWrites,[]);
+  assert.equal(dom.stopA.hidden,false);
+  await dom.stopA.onclick();
+  assert.deepEqual(writes,[[68]]);
+  assert.deepEqual(rackWrites,[[170,85,1,0,0,0,0,0,0,0,0,0,0,0,26,205,112]]);
+  assert.match(rack.report.textContent,/板端急停未确认/);
+  deliverStatus([85,170,129,0,4,0,104,0,0,0,0,0,134,16,62,239]);
+  await new Promise(resolve=>setImmediate(resolve));
+  for(const t of timers.filter(t=>t.ms===200))await t.fn();
+  assert.match(rack.report.textContent,/板端已回报急停/);
+  assert(rack.load.disabled&&rack.fire.disabled&&rack.reset.disabled);
   await rack.connect.onclick();
   assert.equal(rack.stopB.hidden,false);
   await rack.connect.onclick();
@@ -113,8 +126,13 @@ for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[
   await rack.connect.onclick();rack.viewB.onclick();
   granted=[rackPort];await dom.connect.onclick();
   assert.equal(dom.connect.disabled,true);assert.equal(opens,7);
+  silent=true;dom.viewA.onclick();
+  await rack.connect.onclick();await rack.stop.onclick();
+  assert.match(rack.report.textContent,/未写入/);
+  assert.equal(rackWrites.length,1);
+  await rack.connect.onclick();rack.viewB.onclick();
   dom.forget.onclick();assert.match(dom.bindingA.textContent,/未绑定/);
   dom.viewC.onclick();assert(terminal.connect.disabled);
   assert.equal(requests,0);
-  console.log("PASS: three main views, SPP binding, live target event routing with mock writer, disconnect, no HTTP");
+  console.log("PASS: stop-only rack writes, missing STATUS lockout, three main views, SPP binding, live target event routing with mock writer, disconnect, no HTTP");
 })().catch(e=>{console.error(e);process.exitCode=1});
