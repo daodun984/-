@@ -64,3 +64,19 @@ summary{cursor:pointer;font-weight:600;color:#405c74;line-height:2.2}
 .sessions{margin:0 0 16px;color:#425970;font-size:13px}.sessions b{padding:9px 12px;border-radius:8px;background:#fff}#stopA,#stopB{color:#fff;background:#bd2838;border:none}
 
 #logLevel{height:32px;color:#172f48;font-size:12px}
+
+.pulse{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 12px}
+.pulse div{background:#eff5f9;padding:13px 12px;border-radius:10px}
+.pulse span{display:block;color:#4f6479;font-size:12px}
+.pulse b{display:block;margin-top:5px;font-size:17px;font-variant-numeric:tabular-nums}
+#rackHint,#wireNote{font-size:13px;color:#446078;line-height:1.7;margin:10px 0}
+#rackHint.warn{color:#a03027}
+#wire code{display:block;margin-top:14px;padding:12px;border-radius:6px;line-height:1.6;background:#eff5f9;word-spacing:3px}
+#wireInfo{color:#53677b}
+#steps .step{overflow-wrap:anywhere}
+#metrics div{overflow-wrap:anywhere}
+#metrics b{font-size:18px}
+#halt{font-weight:700}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.pulse div{padding:9px}.pulse b{font-size:14px}.actions{gap:6px}.actions button{padding:0 7px}#flags{gap:12px}header .row{min-height:60px}.sub{display:none}}
+
+.gates{margin-top:16px;padding-top:12px;border-top:1px solid #e4edf4}.actions{margin-top:10px}.grid>section{min-width:0}.pulse>div{min-width:0}#boardPulse{line-height:1.5}.wrap{width:min(1090px,94%)}
