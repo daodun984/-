@@ -6,7 +6,7 @@ let time=0;
 const ctx=vm.createContext({
  document:{hidden:false,getElementById:id=>elements[id]??={},addEventListener(){}},
  window:{addEventListener(){},confirm:()=>true},performance:{now:()=>time},
- setInterval(){},location:{protocol:"http:",hostname:"127.0.0.1"},devicesData:require("./devices.json").devices,
+ setInterval(){},clearInterval(){},location:{protocol:"http:",hostname:"127.0.0.1"},devicesData:require("./devices.json").devices,
  navigator:{serial:{requestPort:async()=>({open:async()=>{},addEventListener(){},
  writable:{getWriter:()=>({write:async bytes=>writes.push([...bytes]),releaseLock(){}})},close:async()=>{}})}},events
 });
@@ -40,18 +40,20 @@ const checks=[0x35,0x36,0x37,0x38,0x4a,0x49,0x4b,0x55];
  ctx.awaitPort=await ctx.navigator.serial.requestPort();
  await run('d=devicesData[1];bindings.B=awaitPort;owner=false;activePort=$("port").value="@serial";$("format").value="byte";openSerial()');
  assert.deepEqual(writes,[[68]]);
+ time+=100;await run("targetPulseTick(targetPulse)");
+ assert.deepEqual(writes,[[68],[69]]);
  await run('targetCommand(d.commands[6])');
- assert.deepEqual(writes,[[68]]);
+ assert.deepEqual(writes,[[68],[69]]);
  await run('targetCommand(d.commands[1])');
  await run('targetCommand(d.commands[6])');
  time+=99;
  await run('targetCommand(d.commands[6])');
- assert.deepEqual(writes,[[68],[49],[70]]);
+ assert.deepEqual(writes,[[68],[69],[49],[70]]);
  time+=1;
  await run('targetCommand(d.commands[6])');
- assert.deepEqual(writes,[[68],[49],[70],[70]]);
+ assert.deepEqual(writes,[[68],[69],[49],[70],[70]]);
  await run('disconnect()');
- assert.deepEqual(writes,[[68],[49],[70],[70],[68]]);
+ assert.deepEqual(writes,[[68],[69],[49],[70],[70],[68]]);
  assert.equal(run("selectedMode"),null);
  console.log("PASS: state gates, confirmation delay, 16 encodings, mode required, F at 99/100ms, D clears mode");
 })().catch(e=>{console.error(e);process.exitCode=1});

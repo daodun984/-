@@ -76,9 +76,10 @@
           "hex": "46"
         },
         {
-          "label": "心跳",
+          "label": "自动心跳",
           "key": "P",
-          "hex": "50"
+          "hex": "50",
+          "automatic": true
         }
       ]
     },

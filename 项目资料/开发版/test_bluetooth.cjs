@@ -14,6 +14,9 @@ const makeDom=()=>Object.fromEntries(Array.from(html.matchAll(/id="([^"]+)"/g),m
 const panels=[],dom=makeDom(),timers=[];
 let requests=0,opens=0,confirmed=false,choice,time=0;
 const writes=[];
+// Independent reference bytes from RM2026-FBsimulating/modules/bluetooth.
+const D=[0xA5,0x5A,6,0x44,0x49,13],E=[0xA5,0x5A,6,0x45,0x4A,13],
+  P=[0xA5,0x5A,6,0x50,0x55,13],M1=[0xA5,0x5A,6,0x31,0x36,13],F=[0xA5,0x5A,6,0x46,0x4B,13];
 const crc16=bytes=>{let crc=0xFFFF;for(const byte of bytes){crc^=byte<<8;for(let bit=0;bit<8;bit++)crc=((crc&0x8000)?((crc<<1)^0x1021):(crc<<1))&0xFFFF}return crc};
 const port={
   async open(opts){opens++;assert.equal(opts.baudRate,9600)},
@@ -51,6 +54,14 @@ for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[
   assert.equal(dom.startRound.disabled,true);assert.equal(dom.connect.disabled,true);
   dom.viewB.onclick();assert.equal(dom.matchBox.hidden,true);
   assert.equal(dom.quickBind.hidden,false);
+  assert.equal(dom.format.value,"frame");
+  const m1=dom.commands.children.find(c=>c.dataset.key==="1");
+  assert.equal(m1.title,"HEX A5 5A 06 31 36 0D");
+  assert.match(dom.reading.textContent,/8 ms/);
+  dom.format.value="byte";dom.format.onchange();
+  assert.equal(m1.title,"HEX 31");assert.match(dom.reading.textContent,/旧固件|不符/);
+  dom.port.value="local";dom.port.onchange();assert.equal(dom.format.value,"byte");
+  dom.port.value="@serial";dom.port.onchange();assert.equal(dom.format.value,"frame");
   await dom.quickBind.onclick();await new Promise(resolve=>setImmediate(resolve));
   assert.equal(dom.acceptPort.disabled,true);
   await dom.acceptPort.onclick();assert.equal(dom.connect.disabled,true);
@@ -77,11 +88,23 @@ for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[
   assert.match(dom.bindingB.textContent,/SPP 02/);
   selected=rackPort;
   granted.reverse();
-  await dom.connect.onclick();
+  async function answerApproval(task,accept){
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(dom.approveBox.hidden,false);
+    (accept?dom.approveYes:dom.approveNo).onclick();
+    await task;assert.equal(dom.approveBox.hidden,true);
+  }
+  await answerApproval(dom.connect.onclick(),false);
   assert.equal(choice.filters[0].bluetoothServiceClassId,"00001101-0000-1000-8000-00805f9b34fb");
   assert.equal(opens,5);assert.deepEqual(writes,[]);
-  confirmed=true;await dom.connect.onclick();
-  assert.equal(opens,6);assert.deepEqual(writes,[[68]]);
+  assert.equal(dom.commands.children.length,7);
+  assert(dom.commands.children.every(cmd=>cmd.dataset.key!=="P"));
+  confirmed=true;await answerApproval(dom.connect.onclick(),true);
+  assert.equal(opens,6);assert.deepEqual(writes,[D]);
+  time=100;
+  for(const t of timers.filter(t=>t.ms===8&&t.active))await t.fn();
+  assert.deepEqual(writes,[D,E]);
+  assert.equal(timers.filter(t=>t.ms===8&&t.active).length,1);
   dom.viewL.onclick();dom.goal.value="1";
   assert.equal(dom.startRound.disabled,false);
   assert.equal(dom.viewA.disabled,false);
@@ -95,8 +118,8 @@ for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[
   dom.viewA.onclick();assert.equal(rack.connect.textContent,"断开连接");
   assert.equal(rack.stopB.hidden,false);
   time=200;
-  for(const t of timers.filter(t=>t.ms===25&&t.active))await t.fn();
-  assert.deepEqual(writes.pop(),[80]);
+  for(const t of timers.filter(t=>t.ms===8&&t.active))await t.fn();
+  assert.deepEqual(writes.pop(),P);
   assert.equal(rackWrites.length,1);
   assert.equal(rackWrites[0].length,17);
   assert.deepEqual(rackWrites[0].slice(0,4),[170,85,1,1]);
@@ -104,7 +127,7 @@ for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[
   assert.equal(dom.stopA.hidden,false);
   const beforeStop=rackWrites.length;
   await dom.stopA.onclick();await new Promise(resolve=>setImmediate(resolve));
-  assert.deepEqual(writes,[[68]]);
+  assert.deepEqual(writes,[D,E]);
   assert.equal(rackWrites.length,beforeStop+1);
   assert.deepEqual(rackWrites.at(-1).slice(0,4),[170,85,1,2]);
   assert.equal(rackWrites.at(-1)[14],26);
@@ -120,17 +143,25 @@ for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[
   await rack.connect.onclick();
   await new Promise(resolve=>setImmediate(resolve));
   rack.viewL.onclick();
-  await dom.startRound.onclick();
+  await answerApproval(dom.startRound.onclick(),true);
   assert.equal(dom.viewB.disabled,true);
   await dom.launched.onclick();await dom.launched.onclick();
-  assert.deepEqual(writes,[[68],[49],[70]]);
-  await dom.hit.onclick();assert.equal(writes.length,3);
+  assert.deepEqual(writes,[D,E,M1,F]);
+  await dom.hit.onclick();assert.equal(writes.length,4);
   assert.equal(dom.settled,undefined);
   time+=150;await dom.hit.onclick();await dom.hit.onclick();
-  assert.deepEqual(writes,[[68],[49],[70],[70]]);
+  assert.deepEqual(writes,[D,E,M1,F,F]);
   time+=150;await dom.launched.onclick();await dom.miss.onclick();await dom.miss.onclick();
   assert.match(dom.roundNote.textContent,/目视命中 1.*未命中 1.*待判定 0/);
-  await dom.connect.onclick();assert.deepEqual(writes,[[68],[49],[70],[70],[70],[68]]);
+  time+=10020;
+  deliverStatus(status);await new Promise(resolve=>setImmediate(resolve));
+  for(const t of timers.filter(t=>t.ms===200&&t.active))await t.fn();
+  assert.equal(dom.resumeMotion.disabled,false);
+  assert.match(dom.resumeMotion.textContent,/目视确认/);
+  await dom.resumeMotion.onclick();
+  assert.deepEqual(writes,[D,E,M1,F,F,F],"firmware resumes automatically at 10s, never send another F here");
+  await dom.connect.onclick();assert.deepEqual(writes,[D,E,M1,F,F,F,D]);
+  assert.equal(timers.filter(t=>t.ms===8&&t.active).length,0);
   assert.equal(dom.events.hidden,true);
   dom.viewA.onclick();
   for(const t of timers.filter(t=>t.ms===200&&t.active))await t.fn();

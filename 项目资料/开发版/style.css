@@ -47,6 +47,14 @@ summary{cursor:pointer;font-weight:600;color:#405c74;line-height:2.2}
 #tools{margin:0 0 24px}
 #tools>summary{padding:6px 12px}
 #protocol{display:block;margin-top:10px}
+#targetSettings{align-items:end;gap:10px 18px}
+#targetSettings select{max-width:100%;margin-left:4px}
+#modeHelp p{margin:4px 0 10px;color:#465f71}
+#modeHelp code{overflow-wrap:anywhere}
+#pulseStats,#targetTx{font-size:13px;line-height:1.8;border-radius:8px;padding:10px 12px;margin:12px 0 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#pulseStats{color:#01695f;background:#edf8f5}
+#targetTx{color:#193955;background:#f2f6fc;white-space:pre-wrap;font:600 14px/1.9 Consolas,monospace}
+#commands button:last-child{grid-column:1/-1;text-align:center}
 #events{gap:10px}
 #events button{min-height:46px}
 #matchHint{margin:18px 0}
@@ -77,6 +85,72 @@ summary{cursor:pointer;font-weight:600;color:#405c74;line-height:2.2}
 #metrics div{overflow-wrap:anywhere}
 #metrics b{font-size:18px}
 #halt{font-weight:700}
+
+.linkChoice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.linkChoice button{height:auto;text-align:left;padding:10px 14px;font-size:15px;line-height:1.6}
+.linkChoice span{display:block;font-weight:400;font-size:12px}
+.linkChoice [aria-pressed=true]{background:#e6f7f4!important;color:#00675e!important;border-color:#008377!important;box-shadow:inset 0 0 0 1px #008377}
+.linkChoice button:disabled{cursor:default}
+#pairSetup{margin:14px 0}
+.deviceLine,.traceRow{display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.6;color:#455d73}
+.deviceLine{padding:6px 0;border-bottom:1px solid #e3ebf2}
+.deviceLine b,.traceRow b{width:3.4em;flex:none;color:#193955}
+.deviceLine button{height:32px;font-size:12px;padding:0 10px;flex:none}
+.siteCheck{display:flex;align-items:center;gap:8px;margin:14px 0;color:#193955;font-size:13px;cursor:pointer}
+.siteCheck input{height:18px;width:18px;flex:none;accent-color:#007d73;margin:0}
+.roundTools{margin-top:16px;gap:8px}
+.roundTools select{margin-left:4px}
+#endRound{color:#a02635;border-color:#ebbec4}
+#pairPanel{border-top:1px solid #e2eaf0;padding-top:12px}
+.pairState{display:flex;align-items:center;gap:10px;color:#596c7e;font-size:13px;flex-wrap:wrap}
+.pairState b{flex:auto;font-size:18px;color:#183852}
+#pairAge{font-variant-numeric:tabular-nums}
+#pairActions{display:grid;grid-template-columns:1fr 1.55fr 1fr;gap:8px}
+#pairActions button{min-height:46px;height:auto;padding:9px 6px}
+#pairActions .pending{background:#fff2d5;color:#824600;border-color:#d89427}
+#matchBox #matchHint{margin:12px 0;overflow-wrap:anywhere}
+#matchBox #matchHint.warn{background:#fff3dc;color:#874607}
+#matchBox #roundNote{font-variant-numeric:tabular-nums;color:#25445e;white-space:pre-line}
+#roundNote:empty,#events:empty{display:none}
+#pairTrace{border:1px solid #dce6ef;border-radius:9px;padding:12px 14px;font-size:13px;font-variant-numeric:tabular-nums}
+#pairTrace .row{margin-bottom:6px;gap:5px}
+#pairSkew{font-size:12px;color:#006f66}
+.traceRow{align-items:baseline;overflow-wrap:anywhere}
+#matchBox #pairObservation{margin:6px 0 0;padding-top:6px;border-top:1px solid #e4edf4}
+#matchBox #pairLimit{margin:14px 0 0;font-size:12px;color:#5b7083}
+#pairSafety>.row:not(.gates){margin-top:18px}
+#pairSafety .gates{margin:0;padding:0;border:0}
+#pairSafety p{background:#f3f6fa;margin:9px 0;padding:12px;border-radius:8px;font-size:13px;line-height:1.65;white-space:pre-line}
+#pairPortA,#pairPortB{font:600 13px Consolas,monospace;color:#546d84}
+#uncertain{color:#a02635}
+#activeGoal{display:inline-block;font-size:16px;color:#00675e;background:#e6f7f4;border-radius:7px;padding:9px 14px}
+.roundTools #endRound{margin-left:auto}
+#approveBox{background:#fffbf1;border-color:#efcb87}
+#approveText{line-height:1.7;white-space:pre-line;margin:8px 0 14px}
+#pairPlan{margin:10px 0 13px}
+#pairActions button:enabled{font-weight:700}
+#pairPhase{line-height:1.5}
+#pairTrace .traceRow{margin-top:3px}
+#pairTrace .traceRow span{font-family:Consolas,"Microsoft YaHei",monospace}
+#pairSafetyA,#pairSafetyB{overflow-wrap:anywhere}
+#pairSafety p.warn{background:#fff5ed;color:#9b4420}
+#matchHint{white-space:pre-line}
+#pairSafety .gates{padding-bottom:6px}
+#pairSafety .ok{color:#006c62}
+#pairSafety .gates span{white-space:nowrap}
+@media(max-width:600px){
+ .linkChoice button{padding:8px;font-size:14px}
+ .linkChoice span{font-size:11px}
+ .deviceLine{gap:6px}
+ #pairActions{grid-template-columns:1fr 1.55fr}
+ #pairActions button{font-size:13px;padding:8px 4px}
+ #pairActions button:last-child{grid-column:1/-1}
+ .pairState b{font-size:15px}
+ .roundTools label{width:100%}
+ .roundTools button{flex:1}
+ #matchHint{padding:9px}
+}
+
 @media(max-width:760px){.grid{grid-template-columns:1fr}.pulse div{padding:9px}.pulse b{font-size:14px}.actions{gap:6px}.actions button{padding:0 7px}#flags{gap:12px}header .row{min-height:60px}.sub{display:none}}
 
 .gates{margin-top:16px;padding-top:12px;border-top:1px solid #e4edf4}.actions{margin-top:10px}.grid>section{min-width:0}.pulse>div{min-width:0}#boardPulse{line-height:1.5}.wrap{width:min(1090px,94%)}

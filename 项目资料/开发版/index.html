@@ -16,13 +16,18 @@
 <button id="viewB" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>基地靶</button>
 <button id="viewL" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5.66 5.66 0 0 1 8 8l-2 2M14 18l-2 2a5.66 5.66 0 0 1-8-8l2-2"/></svg>联动</button>
 </nav>
-<div class="row sessions"><b id="sessionA"></b><b id="sessionB"></b><span class="grow"></span><button id="stopB" hidden>基地靶禁能 D</button></div>
-<section class="row controls">
+<div id="sessionsBar" class="row sessions"><b id="sessionA"></b><b id="sessionB"></b><span class="grow"></span><button id="stopB" hidden>基地靶禁能 D</button></div>
+<section class="row controls" id="connectionBar">
 <select id="profile" hidden aria-label="设备"></select>
 <label>连接方式<select id="port"></select></label>
 <button id="refresh" title="刷新串口" aria-label="刷新串口">↻</button><button id="quickBind" class="primary" hidden>识别基地靶</button>
 <button id="connect" class="primary" disabled>连接设备</button>
 <span class="grow"></span><b id="link">未连接</b><span id="heartbeat">心跳 —</span><span id="lost">丢包 —</span><span id="loss">坏帧率 —</span>
+</section>
+<section id="approveBox" hidden aria-labelledby="approveTitle">
+<b id="approveTitle">核对基地靶</b>
+<p id="approveText" role="status"></p>
+<div class="row"><button id="approveNo">取消</button><button id="approveYes" class="primary">确认连接</button></div>
 </section>
 <section id="btGuide" hidden>
 <div class="row"><h2>核对蓝牙设备</h2><b id="currentBinding"></b><span class="grow"></span><button id="forget">清除绑定</button></div>
@@ -36,12 +41,44 @@
 <section>
 <div class="row"><small id="tag">A</small><h2 id="title">设备面板</h2><span class="grow"></span><b id="status">等待连接</b></div>
 <div id="matchBox" hidden>
-<p>镖架独立完成装填和发射。实际出镖后点「记录已发出」，再按肉眼观察选择结果。联动只向基地靶发送指令。</p>
-<div class="row"><label>选择目标 <select id="goal"><option value="3">M3 中点固定</option><option value="0">M0 随机固定</option><option value="1">M1 随机移动</option><option value="2">M2 末端移动</option><option value="out">前哨站</option></select></label>
+<div class="linkChoice" id="linkChoice" role="group" aria-label="选择联动方式">
+<button id="manualMode" aria-pressed="true">手工记录<span>只向基地靶发指令</span></button>
+<button id="dualMode" aria-pressed="false">双设备联动<span>在此操作镖架和基地靶</span></button>
+</div>
+<p id="manualIntro">镖架独立操作。实际出镖后点「记录已发出」，再按目视结果记录。</p>
+<div id="pairSetup" hidden>
+<div class="deviceLine"><b>镖架</b><span id="pairRack" class="grow"></span><button id="goRack">去镖架页</button></div>
+<div class="deviceLine"><b>基地靶</b><span id="pairTarget" class="grow"></span><button id="goTarget">去基地靶页</button></div>
+<label class="siteCheck"><input type="checkbox" id="calibrated">已核对两路连接灯，确认靶机标定完成并稳定在中点</label>
+</div>
+<div class="row roundTools"><b id="activeGoal" hidden></b><label id="goalLabel">选择目标 <select id="goal"><option value="3">M3 中点固定</option><option value="0">M0 随机固定</option><option value="1">M1 随机移动</option><option value="2">M2 末端移动</option><option value="out">前哨站</option></select></label>
 <button id="startRound" class="primary">开始联动</button><button id="endRound" hidden>结束联动并禁能</button><button id="swap" hidden>切至基地靶</button></div>
+<p id="pairPlan" hidden></p>
+<div id="pairPanel" hidden>
+<div class="pairState"><span>镖架阶段</span><b id="pairPhase"></b><span id="pairAge"></span></div>
+<div class="row actions" id="pairActions">
+<button id="pairLoad" disabled><span id="pairLoadText">准备</span> <kbd>1</kbd></button>
+<button id="pairFire" disabled><span id="pairFireText">人工释放</span> <kbd>2</kbd></button>
+<button id="pairReset" disabled><span id="pairResetText">取消准备</span> <kbd>0</kbd></button>
+</div>
+</div>
 <p role="status" id="matchHint"></p>
-<div id="events" class="row"><button id="launched" class="primary">记录已发出</button><button id="hit">目视命中</button><button id="miss">未命中</button><button id="resumeMotion">确认恢复往返</button><button id="home">请求回中</button></div>
-<p id="roundNote"></p></div>
+<div id="events" class="row">
+<button id="launched" class="primary">记录已发出</button>
+<button id="observed" class="primary" hidden>目视确认已出镖</button>
+<button id="uncertain" hidden>未出镖或不确定，停止核查</button>
+<button id="hit">目视命中</button><button id="recordOnly" hidden>仅记命中</button>
+<button id="miss">未命中</button><button id="resumeMotion">确认恢复往返</button><button id="home">请求回中</button>
+</div>
+<p id="roundNote"></p>
+<div id="pairTrace" hidden>
+<div class="row"><b id="traceTitle" class="grow"></b><span id="pairSkew"></span></div>
+<div class="traceRow"><b>镖架</b><span id="rackWrite"></span></div>
+<div class="traceRow"><b>基地靶</b><span id="targetWrite"></span></div>
+<p id="pairObservation"></p>
+</div>
+<p id="pairLimit" hidden>仅供实验室联调。两路写入时间由电脑记录，实际出镖、停稳与命中需目视核实。空格请求两机停止。</p>
+</div>
 <div id="stages">
 <p id="phase"></p>
 <div id="boardPulse" class="pulse">
@@ -53,12 +90,41 @@
 <details><summary>查看板端阶段</summary><div id="steps"></div></details>
 <div class="row actions"><button id="load" class="primary" disabled>准备 <kbd>1</kbd></button><button id="fire" disabled>人工释放 <kbd>2</kbd></button><button id="reset" disabled>取消 / 复位 <kbd>0</kbd></button><button id="halt">急停 <kbd>Space</kbd></button></div>
 </div>
-<p id="confirm" role="status"></p><div id="sensor" hidden><div id="single"><p id="modeHint" role="status"></p><div class="row" id="commands"></div><p>选择模式会同时请求使能。请现场确认标定和运动状态。</p></div>
-<details id="settings" open><summary>靶机协议设置</summary><label id="protocol" hidden>固件格式 <select id="format"><option value="byte">现有单字节</option><option value="frame">完整帧 · 6 字节 SUM8（需核实固件）</option></select></label><p id="reading"></p></details></div>
+<p id="confirm" role="status"></p>
+<div id="sensor" hidden>
+<div id="single">
+<p id="modeHint" role="status"></p>
+<div class="row" id="commands"></div>
+<p>首次标定回中后还要等待 500 ms。确认已稳定保持中点，再点 M0～M2。过早点击的请求不会保留。</p>
+<details id="modeHelp"><summary>只能回中，怎样排查？</summary>
+<p>① 确认实体遥控器离线。它在线时蓝牙命令会被丢弃。控制权切回蓝牙后，需重新禁能 D、使能 E。</p>
+<p>② 查看电控调试日志。等到 <code>st=11 m=3 cal=1</code> 再切模式。若仍为 <code>st=5</code>，请等待或检查标定是否失败。</p>
+<p>③ 确认行程安全后点一次 M1。页面最近指令应为 <code>A5 5A 06 31 36 0D</code>。板端出现 <code>mode -&gt; 1</code> 或 <code>st=6 m=1 cal=1</code> 才能确认进入往返模式。</p>
+<p>M0 只能从固定中点或 M1、M2 停住后的 HOLD 状态切入。M0 超时回中后若再次选择无效，先点 M3，确认回中后再选 M0。</p>
+</details>
+</div>
+<details id="settings" open><summary>靶机协议设置</summary>
+<div class="row" id="targetSettings">
+<label id="protocol" hidden>固件格式 <select id="format"><option value="frame">RM2026 · 6 字节 SUM8</option><option value="byte">旧固件 · 单字节</option></select></label>
+<label id="targetRate" hidden>实际波特率 <select id="targetBaud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>
+</div>
+<p id="reading"></p>
+</details>
+</div>
 <div id="terminal" hidden><div class="row"><select id="tx" aria-label="发送格式"><option>ASCII</option><option>HEX</option></select><input id="data" class="grow" placeholder="输入发送内容" maxlength="1536"><button id="send" class="primary" disabled>发送</button></div></div>
 </section>
-<section><div class="row"><h2 class="grow">安全状态</h2><button id="auxReset" hidden disabled>取消 / 复位</button></div><p id="fault" role="status">等待后端状态</p>
-<div id="flags"></div><p id="report"></p><div class="row gates"><span>准备许可 <b id="g1">—</b></span><span>释放许可 <b id="g2">—</b></span></div>
+<section><div class="row"><h2 id="safetyHeading" class="grow">安全状态</h2><button id="auxReset" hidden disabled>取消 / 复位</button></div>
+<div id="pairSafety" hidden>
+<div class="row"><b>镖架</b><span class="grow"></span><span id="pairPortA"></span></div>
+<p id="pairSafetyA"></p>
+<div class="row gates" id="pairGates"><span>准备许可 <b id="pairG1"></b></span><span>释放许可 <b id="pairG2"></b></span></div>
+<div class="row"><b>基地靶</b><span class="grow"></span><span id="pairPortB"></span></div>
+<p id="pairSafetyB"></p>
+</div>
+<p id="fault" role="status">等待后端状态</p>
+<div id="flags"></div><p id="report"></p><div class="row gates" id="singleGates"><span>准备许可 <b id="g1">—</b></span><span>释放许可 <b id="g2">—</b></span></div>
+<p id="targetTx" role="status" hidden></p>
+<p id="pulseStats" hidden></p>
 </section></div>
 <details id="tools"><summary>调试工具与日志</summary>
 <section><div class="row"><button id="viewC">透传终端</button><span>透传终端和本机服务需独占会话</span></div>

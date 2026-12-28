@@ -1,5 +1,9 @@
 # SPP Lab 本地蓝牙串口调试台
 
+单文件入口为 [index.html](../../index.html)。实验室使用「联动 → 双设备联动」可复用两路直连。默认「手工记录」只操作基地靶。[使用说明第 8.2 节](../../怎么用这个遥控器.md)列出了模式差异和故障处理。
+
+改动源码后，在本目录运行 `node build_frontend.cjs` 和 `node test_linked.cjs`。后者读取实际单文件，用两路内存串口检查五种目标、并发提交、目视记录、写入失败、超时和急停。不会连接设备。HTTP Mock 仍限定单会话。
+
 ## 1. 目录和扩展方式
 
 - index.html 定义公共栏、三个面板和日志区。
@@ -9,6 +13,8 @@
 - A 镖架的 commands 是独立的 HTTP 命令表：key 是 POST /api/key 的字符串值，button 绑定面板按钮 id，shortcut 为键盘快捷键，api 为请求路径。B 基地靶的 commands 仍是串口单字符和 HEX 配置，两者不要共用。
 - mock.py 使用 Python 3.9+ 标准库提供本地静态文件和内存设备，不打开任何串口。
 - test_mock.py 直接调用模拟器，以虚拟时间测试状态转换。
+- 基地靶直连按 RM2026-FBsimulating 默认发送 6 字节 SUM8，`targetBytes` 将命令字符封装成帧。单字节供旧固件手选。P 在设备表标为 `automatic`，不显示按钮。正式连接先发 D，约 100 ms 后请求 E 一次。心跳目标 5 ms，在本工程 9600 8N1 下按 8 ms 调度。详见 [前端接入](../前端接入.md)。
+- 改动后执行 `node build_frontend.cjs` 更新根目录单文件。用 `node test_target_session.cjs` 验证心跳、写入阻塞、断线重连和许可，用 `node test_bluetooth.cjs` 验证打包后的页面与双设备，用 `node test_match.cjs` 验证联动。
 
 在 devices 数组末尾追加以下对象，注意与上一项用逗号分隔。重启 Mock 后刷新页面，串口列表自动增加 SIM-D。
 

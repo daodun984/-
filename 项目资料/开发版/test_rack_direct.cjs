@@ -133,7 +133,8 @@ async function step(ms=60){
   for(let i=0;i<8&&FW.auto_state!==0;i++)await step(60);
   for(let i=0;i<4;i++)await step(60);
   assert.equal(FW.completed,1);
-  assert.match(rack.report.textContent,/发射完成|累计 1 发/);
+  assert.match(rack.report.textContent,/释放流程结束.*累计 1 次.*实物出镖需目视核实/);
+  assert.doesNotMatch(rack.report.textContent,/发射完成/);
   const metricText=rack.metrics.children.map(el=>el.children.map(c=>typeof c==="string"?c:c.textContent).join(":")).join("|");
   assert.match(metricText,/本次完成:1/);
   // E-STOP latches host/board and continues down/estop frames; reset needs confirmation.
